@@ -9,6 +9,7 @@ import { canAccessPage } from "./constants/pagePermissions.js";
 
 import { useInventory } from "./composables/useInventory.js";
 import { searchInventory } from "./services/inventoryService.js";
+import { useRefresh } from "./composables/useRefresh.js";
 import { fetchPhotos, deletePhoto, setCoverPhoto } from "./services/inventoryPhotoService.js";
 import { useCatalog } from "./composables/useCatalog.js";
 import { usePhotoManager } from "./composables/usePhotoManager.js";
@@ -42,184 +43,24 @@ import { exportDashboardExcel, exportInventoryExcel, exportLowStockExcel, export
 import { downloadSPPPDF, downloadBONPDF, downloadBarcodePDF, downloadQrPDF } from "./exports/pdfExport.js";
 
 const { createApp, ref, computed, onMounted, watch, reactive, nextTick } = Vue;
-
+import { useCore } from "./composables/useCore.js";
 createApp({
     setup() {
-        const ROLE_LANDING_PAGE = {
-            ADMIN: 'dashboard',
-            STAFF: 'dashboard',
-            MANAGER: 'dashboard',
-            VIEWER: 'inventory'
-        };
-        const isLoggedIn = ref(false);
-        const loading = ref(false);
-        const page = ref('dashboard');
-        const sidebarOpen = ref(false);
-        const toast = ref({ show: false, message: '', type: 'success' });
-        const showToast = (msg, type) => {
-            toast.value = { show: true, message: msg, type: type };
-            setTimeout(() => { toast.value.show = false; }, 3000);
-        };
-        const showUserModal = ref(false);
+        const core = useCore();
+        const ctx = core.ctx;
 
-        const loginData = ref({ username: '', password: '' });
-        const userData = ref({ username: '', nama: '', role: '', canPreviewPhoto: false });
-        const newUser = reactive({ nama: '', username: '', password: '', role: 'VIEWER' });
-        const showRegisterModal = ref(false);
-        const regData = reactive({ nama: '', username: '', password: '' });
-        const showProfileModal = ref(false);
-        const loadingProfile = ref(false);
-        const profileForm = reactive({ nama: '', password: '' });
-        const isExporting = ref(false);
-        const selectedRow = ref(null);
-
-        const isCameraActive = ref(false);
-        const videoFeed = ref(null);
-        const showLowStock = ref(false);
-        const summarySppItems = ref([]);
-        const catatanSpp = ref("");
-        const inputKodeManual = ref('');
-        const noSPP = ref("SPT-" + new Date().getTime());
-        const sppSign = ref({
-            pembuat: 'Viky',
-            pemeriksa: 'Yohanes',
-            diketahui: 'Sudaryanto',
-            disetujui: 'Asyiriah'
-        });
-
-        const photoPreview = ref(null);
-        const previewSource = ref(null);
-        const showImportMode = ref(false);
-        const previewGallery = ref({
-            show: false,
-            photos: [],
-            current: 0
-        });
-        const photoUrlInput = ref("");
-        const isDragOver = ref(false);
-        const dragCounter = ref(0);
-        const showPopupDetail = ref(false);
-        const selectedItem = ref(null);
-        const formInput = reactive({
-            qty: 1,
-            noMesin: '',
-            keteranganDept: "",
-            keteranganManual: ""
-        });
-
-        const qtyInputRef = ref(null);
-        const searchInputRef = ref(null);
-        const showScrapInput = ref(false);
-
-        const isRefreshing = ref(false);
-
-        const showItemModal = ref(false);
-        const isEditMode = ref(false);
-        const formItem = ref({
-            kode: "",
-            nama: "",
-            satuan: "",
-            lokasi: "",
-            category: "",
-            photos: [],
-            selectedPhoto: null,
-            min_stok: 0,
-            status: "AKTIF"
-        });
-        const showLocationModal = ref(false);
-        const locationForm = ref({ kode: '', nama: '', lokasi: '' });
-        const showImportModal = ref(false);
-        const importStep = ref(1);
-        const rawExcelInput = ref("");
-        const parsedItems = ref([]);
-        const isImporting = ref(false);
-
-        const fileInput = ref(null);
-        const isUploading = ref(false);
-        const showPhotoModal = ref(false);
-
-        const userRole = ref('ADMIN');
-
-        const showAddFolderModal = ref(false);
-        const newFolderName = ref("");
-        const showAssignModal = ref(false);
-        const selectedItemForFolder = ref(null);
-        const selectedTargetFolderId = ref("");
-        const showFolderMenu = ref(false);
-
-        const sortKey = ref('');
-        const sortOrder = ref(1);
-        const showPass = ref(false);
-        const showPassword = ref(false);
-        const showScanner = ref(false);
-
-        const scannerActive = ref(false);
-        const reservasiScannerActive = ref(false);
-        let searchTimer = null;
-
-        const navigate = (target) => {
-            page.value = target
-            sidebarOpen.value = false
-        };
-
-        const openUserModal = () => {
-            newUser.nama = '';
-            newUser.username = '';
-            newUser.password = '';
-            newUser.role = 'VIEWER';
-            showUserModal.value = true;
-        };
-
-        const closeUserModal = () => {
-            showUserModal.value = false;
-        };
-
-        const openEditProfile = () => {
-            showPass.value = false;
-
-            profileForm.nama = userData.value.nama;
-            profileForm.password = "";
-
-            showProfileModal.value = true;
-        };
-
-        const openAddModal = () => {
-            isEditMode.value = false;
-            formItem.value = { kode: '', nama: '', satuan: '', lokasi: '', category: '', photos: [], selectedPhoto: null, min_stok: 0, status: 'AKTIF' };
-            showItemModal.value = true;
-        };
-
-        const editItem = (item) => {
-            isEditMode.value = true;
-            formItem.value = {
-                kode: item.kode,
-                nama: item.nama,
-                satuan: item.satuan,
-                lokasi: item.lokasi,
-                category: item.category,
-                min_stok: item.min_stok,
-                status: item.status,
-
-                photos: item.inventory_photos
-                    ? [...item.inventory_photos]
-                    : [],
-
-                selectedPhoto: item.inventory_photos?.find(x => x.is_cover)
-                    || item.inventory_photos?.[0]
-                    || null
-
-            };
-            showItemModal.value = true;
-        };
-
-        const openUpdateLocation = (item) => {
-            locationForm.value = {
-                kode: item.kode,
-                nama: item.nama,
-                lokasi: item.lokasi
-            };
-            showLocationModal.value = true;
-        };
+        const {
+            ROLE_LANDING_PAGE, isLoggedIn, loading, loadingProfile, isRefreshing, isExporting, page, sidebarOpen, userRole,
+            toast, showToast, navigate, userData, loginData, newUser, regData, profileForm, showUserModal, showRegisterModal,
+            showProfileModal, showPass, showPassword, selectedRow, showLowStock, showScanner, showPopupDetail, showScrapInput,
+            showImportMode, isCameraActive, videoFeed, fileInput, summarySppItems, catatanSpp, inputKodeManual, noSPP, sppSign,
+            photoPreview, previewSource, photoUrlInput, previewGallery, isDragOver, dragCounter, selectedItem, formInput,
+            qtyInputRef, searchInputRef, showItemModal, isEditMode, formItem, showLocationModal, locationForm, showImportModal,
+            importStep, rawExcelInput, parsedItems, isImporting, pasteData, isUploading, showPhotoModal, showAddFolderModal,
+            newFolderName, showAssignModal, selectedItemForFolder, selectedTargetFolderId, showFolderMenu, sortKey, sortOrder,
+            scannerActive, reservasiScannerActive, importActiveTab, rawBulkStockInput, bulkStockPreview, bulkStockWarnings,
+            bulkStockStep, isBulkStockProcessing
+        } = core;
 
         const bukaPopUpReservasi = (item) => {
             selectedItem.value = item;
@@ -436,174 +277,27 @@ createApp({
         };
 
 
-        // MIGRASI KE SUPABASE
-        const {
-            adminUsers, isSubmitting, userSearchQuery, filteredAdminUsers,
-            pendingUsers, loadUsers, submitNewUser, handleDeleteUser,
-            toggleUser, handleUpdateUserRole, approveWithRole, handleTogglePermission, selectedPermissionUser,
-            showPermissionModal, openPermissionModal
-        } = useUsers({ userData, loading, showToast, closeUserModal });
 
-        ///====AUTH====///
-        const {
-            handleLogin, handleRegister, handleUpdateProfile, refreshSession, handleLogout
-        } = useAuth({
-            loading, loadingProfile, userData, isLoggedIn, page, showToast, refreshAllData, ROLE_LANDING_PAGE, showRegisterModal
-        });
+        // MIGRASI KE SUPABASE
+        const users = useUsers(ctx);
+        const { adminUsers, isSubmitting, userSearchQuery, filteredAdminUsers, pendingUsers, loadUsers, submitNewUser,
+            handleDeleteUser, toggleUser, handleUpdateUserRole, approveWithRole, handleTogglePermission, selectedPermissionUser,
+            showPermissionModal, openPermissionModal, openUserModal, closeUserModal
+        } = users;
+        const auth = useAuth({ ...ctx, refreshAllData, showRegisterModal, showProfileModal, showPass, profileForm });
+        const { handleLogin, handleRegister, handleUpdateProfile, refreshSession, handleLogout, openEditProfile } = auth;
 
         const acl = useAcl(userData);
         const { permissions, can, cannot, isAdmin, hasRole, canAny, canAll } = acl;
 
-        const previewPhoto = (item) => {
-            if (!can(PERMISSION.PHOTO_PREVIEW)) return;
-
-            openPreviewGallery(
-                item.inventory_photos || [],
-                item.kode
-            );
-        };
-
         ///===INVENTORY===///
-        const inventory = useInventory({
-            showToast,
-            userRole,
-            userData
-        });
-
-        const saveItem = async () => {
-            try {
-                const data = await inventory.saveItem(formItem.value, isEditMode.value);
-
-                if (!isEditMode.value && data) {
-                    isEditMode.value = true;
-                    formItem.value.kode = data.kode;
-                    showToast("Barang berhasil dibuat. Sekarang Anda dapat menambahkan foto.", "success");
-                    return;
-                }
-
-                showItemModal.value = false;
-            } catch (err) {
-                console.error(err);
-            }
-        };
-
-        const disableSaveItem = computed(() => {
-            return (
-                loading.value ||
-                isUploading.value ||
-                !!photoPreview.value
-            );
-        });
-
-        const saveNewLocation = async () => {
-            try {
-                await inventory.saveNewLocation({
-                    kode: locationForm.value.kode,
-                    lokasi: locationForm.value.lokasi
-                });
-                showLocationModal.value = false;
-            } catch (err) {
-                console.error(err);
-            }
-        };
-
-        const toggleStatus = async (item) => {
-            try {
-                await inventory.toggleStatus(item);
-            } catch (err) {
-                console.error("APP TOGGLE STATUS ERROR:", err);
-            }
-        };
-
-        const openImportExcelModal = () => {
-            rawExcelInput.value = "";
-            parsedItems.value = [];
-            importStep.value = 1;
-            isImporting.value = false;
-            showImportModal.value = true;
-        };
-
-        const processExcelRawInput = async () => {
-            const lines = rawExcelInput.value.split("\n");
-            const temporaryList = [];
-
-            for (let line of lines) {
-                if (!line.trim()) continue;
-
-                const columns = line.split("\t");
-
-                const kode = columns[0] ? columns[0].trim().toUpperCase() : "";
-                const nama = columns[1] ? columns[1].trim() : "";
-                const category = columns[2] ? columns[2].trim().toUpperCase() : "UNSET";
-                const satuan = columns[3] ? columns[3].trim().toUpperCase() : "PCS";
-                const lokasi = columns[4] ? columns[4].trim().toUpperCase() : "-";
-
-                if (kode && nama) {
-                    temporaryList.push({
-                        kode,
-                        nama,
-                        category,
-                        satuan,
-                        lokasi,
-                        stok: 0,
-                        min_stok: 0,
-                        status: "AKTIF"
-                    });
-                }
-            }
-
-            if (temporaryList.length === 0) {
-                showToast("Format data Excel tidak valid atau kosong!", "error");
-                return;
-            }
-
-            try {
-                inventory.loading.value = true;
-
-                const targetKodes = temporaryList.map(item => item.kode);
-                const existingKodes = await inventory.checkExistingCodes(targetKodes);
-
-                parsedItems.value = temporaryList.map(item => ({
-                    ...item,
-                    isDuplicate: existingKodes.includes(item.kode)
-                }));
-
-                importStep.value = 2;
-            } catch (err) {
-                showToast("Gagal melakukan pengecekan data ke database", "error");
-            } finally {
-                inventory.loading.value = false;
-            }
-        };
-
-        const validCount = computed(() => parsedItems.value.filter(i => !i.isDuplicate).length);
-        const duplicateCount = computed(() => parsedItems.value.filter(i => i.isDuplicate).length);
-
-        const executeBatchInsert = async () => {
-            const dataToSave = parsedItems.value.filter(item => !item.isDuplicate);
-            if (dataToSave.length === 0) return;
-
-            isImporting.value = true;
-            try {
-                const cleanData = dataToSave.map(({ isDuplicate, ...rest }) => rest);
-                const savedData = await inventory.saveBatchItem(cleanData);
-
-                showToast(`Berhasil menyimpan ${savedData.length} item baru!`, "success");
-                showImportModal.value = false;
-
-                inventory.loadInventory(true);
-            } catch (err) {
-                showToast(err.message || "Gagal menyimpan batch import", "error");
-            } finally {
-                isImporting.value = false;
-            }
-        };
+        const inventory = useInventory(ctx);
 
         const {
-            isInventoryReady, isSearching, inventorySearch, filterLocation, categoryFilter,
-            stockFilter, loadInventory, handleSearch, resetAllFilters, sortBy,
-            hasMore, finalInventory, publicInventory, categoryOptions, locations,
-            loadLocations, getExportInventory, deleteItem
+            isInventoryReady, isSearching, inventorySearch, filterLocation, categoryFilter, openAddModal, editItem, openUpdateLocation,
+            stockFilter, loadInventory, handleSearch, resetAllFilters, sortBy, saveItem, disableSaveItem, saveNewLocation, validCount,
+            hasMore, finalInventory, publicInventory, categoryOptions, locations, toggleStatus, duplicateCount, openImportExcelModal,
+            loadLocations, getExportInventory, deleteItem, processExcelRawInput, executeBatchInsert
         } = inventory;
 
         const handleTableScroll = async (event) => {
@@ -633,11 +327,12 @@ createApp({
             await inventory.deleteItem(item.kode, item.nama);
         };
 
-        watch(inventorySearch, (newVal) => {
-            clearTimeout(searchTimer);
-            if (!newVal || !newVal.trim()) return inventory.handleSearch(newVal);
-            searchTimer = setTimeout(() => inventory.handleSearch(newVal), 500);
-        });
+        const {
+            validateBulkStock,
+            executeBulkStockRefresh
+        } = useRefresh(core, inventory);
+
+        /// Scan Barcode Item Code ///
 
         const inventoryScanner = useScanner(
             "inventory-reader",
@@ -674,10 +369,11 @@ createApp({
             await stopScanner();
         };
 
-        const catalog = useCatalog({
-            showToast,
-            inventory
-        });
+        /// CATALOG SPAREPART ///
+
+        const catalog = useCatalog({ ...ctx, inventory });
+
+        const { handleCreateFolder, openAssignFolderModal, executeAssignFolder, openCatalogMenu } = catalog;
 
         const getItemCoverPhoto = (item) => {
             if (item.inventory_photos && item.inventory_photos.length > 0) {
@@ -687,41 +383,13 @@ createApp({
             return item.foto || "";
         };
 
-        const handleCreateFolder = async () => {
-            if (!newFolderName.value.trim()) return;
-            await catalog.addFolder(newFolderName.value);
-            newFolderName.value = "";
-            showAddFolderModal.value = false;
-        };
-
-        const openAssignFolderModal = (item) => {
-            selectedItemForFolder.value = item;
-            selectedTargetFolderId.value = item.folder_id || "";
-            showAssignModal.value = true;
-        };
-
-        const executeAssignFolder = async () => {
-            if (!selectedItemForFolder.value) return;
-            const target = selectedTargetFolderId.value === "" ? null : selectedTargetFolderId.value;
-            await catalog.moveItemsToFolder([selectedItemForFolder.value.kode], target);
-            showAssignModal.value = false;
-        };
-
-        const openCatalogMenu = async () => {
-            page.value = "catalog_menu";
-            await catalog.loadFolders();
-            if (catalog.catalogItems.value.length === 0) {
-                await catalog.loadFolderContent(null);
-            }
-        };
-
         watch(page, async (newPage) => {
             if (newPage !== "catalog_menu") return;
 
             await catalog.loadFolders();
+
             await catalog.loadFolderContent(
-                catalog.activeFolderId?.value || null,
-                true
+                catalog.selectedFolderId.value
             );
         });
 
@@ -763,74 +431,36 @@ createApp({
             await downloadReservasiBarcode(noDoc, showToast);
         };
 
-        const reservasiScanner = useScanner(
-            "reservasi-reader",
-            async (txt) => {
-                const code = String(txt ?? "")
-                    .replace(/\r/g, "")
-                    .replace(/\n/g, "")
-                    .trim()
-                    .toUpperCase();
-
-                if (!code) return;
-
-                if (!/^RSV-/i.test(code)) {
-                    showToast("Barcode bukan barcode BPSC / Reservasi.", "error");
-                    return;
-                }
-
-                if (navigator.vibrate) {
-                    navigator.vibrate(150);
-                }
-
-                await closeReservasiScanner();
-                await scanReservasiToCart(code);
-            },
-            {
-                fps: 20,
-                qrbox: {
-                    width: 360,
-                    height: 120
-                },
-                formatsToSupport: [
-                    Html5QrcodeSupportedFormats.CODE_128
-                ]
-            }
-        );
+        const reservasiScanner = useScanner("reservasi-reader", async (txt) => {
+            const code = String(txt ?? "").replace(/\r/g, "").replace(/\n/g, "").trim().toUpperCase();
+            if (!code) return;
+            if (!/^RSV-/i.test(code)) { showToast("Barcode bukan barcode BPSC / Reservasi.", "error"); return; }
+            if (navigator.vibrate) navigator.vibrate(150);
+            await closeReservasiScanner();
+            await scanReservasiToCart(code);
+        }, { fps: 20, qrbox: { width: 360, height: 120 }, formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128] });
 
         const openReservasiScanner = async () => {
             if (reservasiScannerActive.value) return;
-
+            showImportMode.value = false;
             if (scannerActive.value) await closeScanner();
-
             reservasiScannerActive.value = true;
             await nextTick();
-
             const reader = document.getElementById("reservasi-reader");
             if (!reader) {
-                reservasiScannerActive.value = false;
-                console.error("Element #reservasi-reader tidak ditemukan.");
-                showToast("Area scanner reservasi belum tersedia.", "error");
-                return;
+                reservasiScannerActive.value = false; console.error("Element #reservasi-reader tidak ditemukan.");
+                showToast("Area scanner reservasi belum tersedia.", "error"); return;
             }
-
-            try {
-                await reservasiScanner.start();
-            } catch (err) {
+            try { await reservasiScanner.start(); } catch (err) {
                 reservasiScannerActive.value = false;
-                console.error("Gagal membuka scanner reservasi:", err);
-                showToast(err?.message || "Kamera tidak dapat digunakan.", "error");
+                console.error("Gagal membuka scanner reservasi:", err); showToast(err?.message || "Kamera tidak dapat digunakan.", "error");
             }
         };
 
         const closeReservasiScanner = async () => {
-            try {
-                await reservasiScanner.stop();
-            } catch (err) {
+            try { await reservasiScanner.stop(); } catch (err) {
                 console.warn("Gagal menghentikan scanner reservasi:", err);
-            } finally {
-                reservasiScannerActive.value = false;
-            }
+            } finally { reservasiScannerActive.value = false; }
         };
 
         watch(
@@ -875,96 +505,50 @@ createApp({
             await inventory.loadInventory();
         });
 
-        const transaksiScanner = useScanner(
-            "transaksi-reader",
-            async (txt) => {
-                const raw = String(txt ?? "").replace(/\r/g, "").replace(/\n/g, "").trim();
-                if (!raw) return;
-
-                const query = cleanKode(raw);
-                if (!query) {
-                    showToast("Barcode inventory tidak valid.", "error");
-                    return;
-                }
-
-                let item = inventory.inventory.value.find(
-                    i => String(i?.status || "").trim().toUpperCase() === "AKTIF" && cleanKode(i?.kode) === query
-                );
-
-                if (!item) {
-                    try {
-                        const result = await searchInventory(query);
-                        const results = Array.isArray(result?.data) ? result.data : [];
-                        item = results.find(
-                            i => String(i?.status || "").trim().toUpperCase() === "AKTIF" && cleanKode(i?.kode) === query
-                        ) || null;
-                    } catch (err) {
-                        console.error("Search server error:", err);
-                        showToast("Gagal mencari data inventory.", "error");
-                        return;
-                    }
-                }
-
-                if (!item) {
-                    showToast(`Barang dengan kode ${raw} tidak ditemukan atau Nonaktif.`, "error");
-                    return;
-                }
-
-                const added = addToCartWithQty(item);
-                if (added === false) return;
-
-                if (navigator.vibrate) navigator.vibrate(100);
-
-                nextTick(() => {
-                    setTimeout(() => {
-                        qtyInputRef.value?.focus?.();
-                        qtyInputRef.value?.select?.();
-                    }, 100);
-                });
-            },
-            {
-                fps: 15,
-                qrbox: { width: 320, height: 160 }
+        const transaksiScanner = useScanner("transaksi-reader", async (txt) => {
+            const raw = String(txt ?? "").replace(/\r/g, "").replace(/\n/g, "").trim();
+            if (!raw) return;
+            const query = cleanKode(raw);
+            if (!query) { showToast("Barcode inventory tidak valid.", "error"); return; }
+            let item = inventory.inventory.value.find(i => String(i?.status || "").trim().toUpperCase() === "AKTIF" && cleanKode(i?.kode) === query);
+            if (!item) {
+                try {
+                    const result = await searchInventory(query);
+                    const results = Array.isArray(result?.data) ? result.data : [];
+                    item = results.find(i => String(i?.status || "").trim().toUpperCase() === "AKTIF" && cleanKode(i?.kode) === query) || null;
+                } catch (err) { console.error("Search server error:", err); showToast("Gagal mencari data inventory.", "error"); return; }
             }
-        );
+            if (!item) { showToast(`Barang dengan kode ${raw} tidak ditemukan atau Nonaktif.`, "error"); return; }
+            const added = addToCartWithQty(item);
+            if (added === false) return;
+            if (navigator.vibrate) navigator.vibrate(100);
+            nextTick(() => { setTimeout(() => { qtyInputRef.value?.focus?.(); qtyInputRef.value?.select?.(); }, 100); });
+        }, { fps: 15, qrbox: { width: 320, height: 160 } });
 
         const openScanner = async () => {
             if (scannerActive.value) return;
-
+            showImportMode.value = false;
             if (reservasiScannerActive.value) await closeReservasiScanner();
-
             scannerActive.value = true;
             await nextTick();
             await new Promise(resolve => requestAnimationFrame(resolve));
-
             const reader = document.getElementById("transaksi-reader");
             if (!reader) {
-                scannerActive.value = false;
-                console.error("Element #transaksi-reader tidak ditemukan.");
-                showToast("Area scanner barang belum tersedia.", "error");
-                return;
+                scannerActive.value = false; console.error("Element #transaksi-reader tidak ditemukan.");
+                showToast("Area scanner barang belum tersedia.", "error"); return;
             }
-
-            try {
-                await transaksiScanner.start();
-            } catch (err) {
+            try { await transaksiScanner.start(); } catch (err) {
                 scannerActive.value = false;
-                console.error("Gagal membuka scanner transaksi:", err);
-                showToast(err?.message || "Kamera tidak dapat digunakan.", "error");
+                console.error("Gagal membuka scanner transaksi:", err); showToast(err?.message || "Kamera tidak dapat digunakan.", "error");
             }
         };
 
         const closeScanner = async () => {
-            try {
-                await transaksiScanner.stop();
-            } finally {
-                scannerActive.value = false;
-            }
+            try { await transaksiScanner.stop(); } finally { scannerActive.value = false; }
         };
 
         const importLoading = importer.loading;
         const previewData = importer.preview;
-        const pasteData = ref("");
         const resetImport = importer.reset;
 
         const handleCSVUpload = async (e) => {
@@ -1045,6 +629,13 @@ createApp({
             previewData.value = await validateRows(previewData.value, inventory.inventory.value);
         };
 
+        const toggleImportMode = async () => {
+            if (showImportMode.value) { showImportMode.value = false; return; }
+            if (scannerActive.value) { await closeScanner(); }
+            if (reservasiScannerActive.value) { await closeReservasiScanner(); }
+            showImportMode.value = true;
+        };
+
         async function refreshAllData() {
             if (isRefreshing.value) return;
             isRefreshing.value = true;
@@ -1102,7 +693,7 @@ createApp({
         } = dashboard;
 
         const { pivotData, filter: analyticsFilter, isLoading: isPivotLoading, isPivotLoaded, loadPivot } = analytics;
-        
+
         const usageMap = computed(() => {
             if (!pivotData.value || pivotData.value.length === 0) return {};
             return pivotData.value.reduce((acc, item) => {
@@ -1154,6 +745,15 @@ createApp({
             fetchPhotos, deletePhoto, deleteFromDrive, setCoverPhoto, startCamera, stopCameraCore
         });
 
+        const previewPhoto = (item) => {
+            if (!can(PERMISSION.PHOTO_PREVIEW)) return;
+
+            openPreviewGallery(
+                item.inventory_photos || [],
+                item.kode
+            );
+        };
+
         const scrap = useScrapMonitoring({
             supabaseClient,
             userData: userData,
@@ -1176,45 +776,15 @@ createApp({
         const exportExcel = async () => {
             try {
                 isExporting.value = true;
-
-                if (showOpnameModal.value) {
-                    return exportOpnameExcel({
-                        data: filteredOpnameDetail.value,
-                        showToast
-                    });
-                }
-
-                if (showLowStock.value) {
-                    return exportLowStockExcel({
-                        data: lowStockItems.value
-                    });
-                }
-
+                if (showOpnameModal.value) return exportOpnameExcel({ data: filteredOpnameDetail.value, showToast });
+                if (showLowStock.value) return exportLowStockExcel({ data: lowStockItems.value });
                 if (page.value === "dashboard" || page.value === "riwayat") {
-                    if (!can(PERMISSION.EXPORT_EXCEL)) {
-                        showToast("Anda tidak memiliki akses export", "error");
-                        return;
-                    }
-
-                    return await exportDashboardExcel({
-                        exportHistory,
-                        dashFilter: dashFilter.value,
-                        showToast
-                    });
+                    if (!can(PERMISSION.EXPORT_EXCEL)) { showToast("Anda tidak memiliki akses export", "error"); return; }
+                    return await exportDashboardExcel({ exportHistory, dashFilter: dashFilter.value, showToast });
                 }
-
-                if (page.value === "inventory" || page.value === "master_barang") {
-                    return await exportInventoryExcel({
-                        getExportInventory
-                    });
-                }
-
-                if (page.value === "scrap_monitoring") {
-                    return await scrap.exportScrapExcel();
-                }
-
+                if (page.value === "inventory" || page.value === "master_barang") return await exportInventoryExcel({ getExportInventory });
+                if (page.value === "scrap_monitoring") return await scrap.exportScrapExcel();
                 alert("Halaman tidak support export");
-
             } catch (err) {
                 console.error(err);
                 alert("Gagal export Excel");
@@ -1222,7 +792,6 @@ createApp({
                 isExporting.value = false;
             }
         };
-
         const exportSPP = () => {
             downloadSPPPDF({
                 chunkedSppItems: chunkedSppItems.value,
@@ -1231,111 +800,45 @@ createApp({
                 sppSign: sppSign.value
             });
         };
-
         const exportBON = () => {
-            if (reservasiItems.value.length === 0) {
-                alert("Daftar item masih kosong!");
-                return;
-            }
-            if (!RsvDept.value?.trim()) {
-                showToast("Mohon isi Department pemohon!", "error");
-                return;
-            }
-            if (!docNumber.value) {
-                showToast("Simpan reservasi terlebih dahulu sebelum mencetak.", "warning");
-                return;
-            }
-            downloadBONPDF({
-                paginatedItems: paginatedItems.value,
-                txDept: txDept.value,
-                txTanggal: txTanggal.value,
-                txReservasi: txReservasi.value,
-                docNumber: docNumber.value,
-                userData: userData.value
-            });
+            if (reservasiItems.value.length === 0) { alert("Daftar item masih kosong!"); return; }
+            if (!RsvDept.value?.trim()) { showToast("Mohon isi Department pemohon!", "error"); return; }
+            if (!docNumber.value) { showToast("Simpan reservasi terlebih dahulu sebelum mencetak.", "warning"); return; }
+            downloadBONPDF({ paginatedItems: paginatedItems.value, txDept: txDept.value, txTanggal: txTanggal.value, txReservasi: txReservasi.value, docNumber: docNumber.value, userData: userData.value });
         };
-
         const exportBarcode = async () => {
-            if (!barcode.printQueue.value || barcode.printQueue.value.length === 0) {
-                showToast("Antrean cetak masih kosong.", "warning");
-                return;
-            }
-            if (barcodeType.value === "qr") {
-                await downloadQrPDF({ items: barcode.printQueue.value });
-                return;
-            }
+            if (!barcode.printQueue.value || barcode.printQueue.value.length === 0) { showToast("Antrean cetak masih kosong.", "warning"); return; }
+            if (barcodeType.value === "qr") { await downloadQrPDF({ items: barcode.printQueue.value }); return; }
             await downloadBarcodePDF({ items: barcode.printQueue.value, labelKey: selectedLabel.value });
         };
 
         onMounted(async () => {
             const savedUser = localStorage.getItem("wms_user");
-
             if (savedUser) {
                 try {
                     const parsed = JSON.parse(savedUser);
                     const isExpired = Date.now() - (parsed.loginAt || 0) > 28800000;
-
-                    if (!parsed.loginAt) {
-                        parsed.loginAt = Date.now();
-                        localStorage.setItem("wms_user", JSON.stringify(parsed));
-                    }
-
-                    if (isExpired) {
-                        console.warn("Session expired local");
-                        localStorage.removeItem("wms_user");
-                        isLoggedIn.value = false;
-                        return;
-                    }
-
+                    if (!parsed.loginAt) { parsed.loginAt = Date.now(); localStorage.setItem("wms_user", JSON.stringify(parsed)); }
+                    if (isExpired) { console.warn("Session expired local"); localStorage.removeItem("wms_user"); isLoggedIn.value = false; return; }
                     await refreshSession();
-
                     if (isLoggedIn.value) {
                         const saved = JSON.parse(localStorage.getItem("wms_user"));
                         page.value = saved?.page || ROLE_LANDING_PAGE[userData.value.role];
-
                         await refreshAllData();
                     }
-                } catch (err) {
-                    console.warn("Session invalid:", err.message);
-                    localStorage.removeItem("wms_user");
-                    isLoggedIn.value = false;
-                }
+                } catch (err) { console.warn("Session invalid:", err.message); localStorage.removeItem("wms_user"); isLoggedIn.value = false; }
             }
-
             let isRefreshing = false;
-
             const refreshSessionSafe = async () => {
                 if (isRefreshing) return;
-
                 isRefreshing = true;
-                try {
-                    await refreshSession();
-                } finally {
-                    isRefreshing = false;
-                }
+                try { await refreshSession(); } finally { isRefreshing = false; }
             };
-
-            setInterval(() => {
-                if (isLoggedIn.value) refreshSessionSafe();
-            }, 30000);
-
-            await Promise.all([
-                inventory.loadInventory(true),
-                loadLocations(),
-                catalog.loadFolders()
-            ]);
-
-
+            setInterval(() => { if (isLoggedIn.value) refreshSessionSafe(); }, 30000);
+            await Promise.all([inventory.loadInventory(true), loadLocations(), catalog.loadFolders()]);
             const today = new Date().toISOString().split("T")[0];
-            analyticsFilter.value.startDate = today;
-            analyticsFilter.value.endDate = today;
-
-            nextTick(() => {
-                setTimeout(() => {
-                    qtyInputRef.value?.focus();
-                    qtyInputRef.value?.select?.();
-                }, 200);
-            });
+            analyticsFilter.value.startDate = today; analyticsFilter.value.endDate = today;
+            nextTick(() => { setTimeout(() => { qtyInputRef.value?.focus(); qtyInputRef.value?.select?.(); }, 200); });
         });
 
         return {
@@ -1354,7 +857,8 @@ createApp({
             loadInventory, inventory, inventorySearch, searchQuery, stockFilter, categoryOptions, categoryFilter,
             filterLocation, locations, loadLocations, resetAllFilters, sortKey, sortOrder, isInventoryReady, deleteItem,
             finalInventory, isSearching, sortBy, handleTableScroll, getExportInventory, hasMore, removeItem,
-            searchInputRef, departments, fixDriveUrl, searchResults, handleSearch, publicInventory,
+            searchInputRef, departments, fixDriveUrl, searchResults, handleSearch, publicInventory, importActiveTab, rawBulkStockInput, bulkStockStep, bulkStockPreview, bulkStockWarnings,
+            isBulkStockProcessing, validateBulkStock, executeBulkStockRefresh,
 
             // 4. ITEM CRUD & MODALS
             formItem, isEditMode, formInput, selectedItem, openAddModal, editItem, saveItem, toggleStatus, getItemCoverPhoto, saveNewLocation, openUpdateLocation, catalog, showAddFolderModal,
@@ -1371,7 +875,7 @@ createApp({
             cart, inputQty, qtyInputRef, previewData, pasteData, tx, isSearchingServer, processing, importLoading, findMasterItem,
             lowStockItems, txType, txDept, txNote, txTanggal, handleCSVUpload, parsePaste, submitImport, addToCartWithQty, validateCartQty,
             resetTransactionForm, handleCancelTx, isVoided, cancellingId, showImportMode, addToCart, resetImport, txReservasiManual,
-            submitReservasiManual, incrementCartQty,
+            submitReservasiManual, incrementCartQty, toggleImportMode,
             filteredHistory, removeFromCart, processTx, revalidatePreview, isDeptValid, scanReservasiToCart, isProcessingReservasiScan, activeReservasi,
 
             // 6. CAMERA, SCANNER & MEDIA
