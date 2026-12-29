@@ -77,6 +77,11 @@ export const ACCESS_PERMISSIONS = [
         icon: "fa-folder-tree"
     },
     {
+        key: PERMISSION.LOCATION_UPDATE,
+        label: "Update Item Location",
+        icon: "fa-location-dot"
+    },
+    {
         key: PERMISSION.SCRAP_EDIT,
         label: "Edit Scrap",
         icon: "fa-pen"
