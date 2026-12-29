@@ -16,7 +16,9 @@ export function useScrapMonitoring({ supabaseClient, userData, showToast }) {
     const searchQuery = ref("");
     const filterDept = ref("");
     const filterStartDate = ref("");
-    const filterEndDate = ref("");
+    const filterEndDate = ref(""); 
+    const showScrapFilter = ref(false);
+
 
     const form = ref({
         nama_barang: "",
@@ -273,7 +275,7 @@ export function useScrapMonitoring({ supabaseClient, userData, showToast }) {
 
     return {
         form, scrapList, filteredScrapList, departments, loading, summary, itemOptions, selectedItemType, isDateRangeRequired, isFormInvalid, isEditing,
-        searchQuery, filterDept, filterStartDate, filterEndDate, resetFilters,
+        searchQuery, filterDept, filterStartDate, filterEndDate, resetFilters, showScrapFilter,
         loadScrapData, submitScrap, editRow, deleteRow, cancelEdit: resetForm, exportScrapExcel: exportScrapExcelHandler
     };
 }
