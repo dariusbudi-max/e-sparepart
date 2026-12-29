@@ -1,0 +1,47 @@
+[v-cloak] { display: none; }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+.custom-scrollbar::-webkit-scrollbar { width: 6px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.sidebar-item-active { background: #4f46e5; color: white; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.toast-samsung-enter-active { transition: all 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+.toast-samsung-leave-active { transition: all 0.3s ease-in; }
+.toast-samsung-enter-from { opacity: 0; transform: translate(-50%, 40px) scale(0.9); }
+.toast-samsung-leave-to { opacity: 0; transform: translate(-50%, 20px) scale(0.95); }
+.fade-scale-enter-active, .fade-scale-leave-active { transition: all 0.3s ease; }
+.fade-scale-enter-from, .fade-scale-leave-to { opacity: 0; transform: scale(0.95); }
+.preview-container { background: #0f172a; padding: 1rem; height: 75vh !important; overflow-y: auto !important; overflow-x: auto !important; display: block !important; border-radius: 1rem; -webkit-overflow-scrolling: touch; }
+.print-page { width: 210mm; height: 148.5mm; min-width: 210mm; min-height: 148.5mm; background: #ffffff; margin: 0 auto 20px auto; padding: 8mm 10mm; box-sizing: border-box; display: flex; flex-direction: column; color: #000000; font-family: Arial, sans-serif; position: relative; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); overflow: hidden; }
+.print-page svg { display: block; width: auto; height: 42px; max-height: 42px; }
+.print-page>.document-header { display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; margin: 0 0 6px 0; padding: 0 0 5px 0; border-bottom: 2px solid #000000; }
+.print-page .transaction-info { flex-shrink: 0; margin: 0 0 6px 0; }
+.print-page .table-wrapper { width: 100%; margin: 0; padding: 0; overflow: hidden; flex-grow: 1; min-height: 0; }
+.print-page table { width: 100%; border-collapse: collapse; border-spacing: 0; }
+.print-page .approval-section { flex-shrink: 0; margin-top: 8px; }
+.preview-container::-webkit-scrollbar { width: 8px; height: 8px; }
+.preview-container::-webkit-scrollbar-track { background: #0f172a; }
+.preview-container::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+.preview-container::-webkit-scrollbar-thumb:hover { background: #475569; }
+.barcode-block { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; flex-shrink: 0; min-width: 55mm; }
+.reservasi-barcode { display: block; width: auto; height: 42px; max-height: 42px; background: #ffffff; }
+.barcode-doc-number { margin-top: 2px; font-family: Arial, sans-serif; font-size: 8px; line-height: 1; font-weight: 700; color: #000000; letter-spacing: 0.2px; text-align: right; white-space: nowrap; }
+@media print {
+    @page { size: A4 portrait; margin: 0; }
+    html, body { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+    body * { visibility: hidden; }
+    #printable-area, #printable-area * { visibility: visible; }
+    #printable-area { position: absolute; left: 0; top: 0; width: 210mm; margin: 0 !important; padding: 0 !important; }
+    .print-page { width: 210mm !important; height: 148.5mm !important; min-width: 210mm !important; min-height: 148.5mm !important; margin: 0 !important; padding: 8mm 10mm !important; box-sizing: border-box; display: flex !important; flex-direction: column !important; background: #ffffff !important; box-shadow: none !important; overflow: hidden !important; position: relative; }
+    .print-page:nth-child(odd) { border-bottom: 1px dashed #777777 !important; }
+    .print-page:nth-child(even) { border-bottom: none !important; }
+    .print-page:nth-child(2n) { break-after: page; page-break-after: always; }
+    .print-page:last-child { break-after: auto !important; page-break-after: auto !important; }
+    .print-hidden, .print\:hidden { display: none !important; }
+    .print-page .print\:hidden { display: none !important; }
+    .print-page svg { display: block !important; visibility: visible !important; width: auto !important; height: 42px !important; max-height: 42px !important; }
+    .barcode-block { display: flex !important; flex-direction: column !important; align-items: flex-end !important; justify-content: flex-start !important; visibility: visible !important; }
+    .print-page .reservasi-barcode { display: block !important; visibility: visible !important; width: auto !important; height: 42px !important; max-height: 42px !important; }
+    .barcode-doc-number { display: block !important; visibility: visible !important; font-family: Arial, sans-serif !important; font-size: 8px !important; line-height: 1 !important; font-weight: 700 !important; color: #000000 !important; margin-top: 2px !important; }
+}
