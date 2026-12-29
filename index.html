@@ -17,269 +17,8 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
-    <style>
-        [v-cloak] { display: none; }
-        .fade-enter-active,
-        .fade-leave-active {
-            transition: opacity 0.3s ease;
-        }
-
-        .fade-enter-from,
-        .fade-leave-to {
-            opacity: 0;
-        }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        .sidebar-item-active { background: #4f46e5; color: white; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .toast-samsung-enter-active {
-            transition: all 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-        }
-        .toast-samsung-leave-active {
-            transition: all 0.3s ease-in;
-        }
-        .toast-samsung-enter-from {
-            opacity: 0;
-            transform: translate(-50%, 40px) scale(0.9);
-        }
-        .toast-samsung-leave-to {
-            opacity: 0;
-            transform: translate(-50%, 20px) scale(0.95);
-        }
-
-        .fade-scale-enter-active, .fade-scale-leave-active { transition: all 0.3s ease; }
-        .fade-scale-enter-from, .fade-scale-leave-to { opacity: 0; transform: scale(0.95); }
-
-        .preview-container {
-            background: #0f172a;
-            padding: 1rem;
-            height: 75vh !important;
-            overflow-y: auto !important;
-            overflow-x: auto !important;
-            display: block !important;
-            border-radius: 1rem;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .print-page {
-            width: 210mm;
-            height: 148.5mm;
-            min-width: 210mm;
-            min-height: 148.5mm;
-            background: #ffffff;
-            margin: 0 auto 20px auto;
-            padding: 8mm 10mm;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            color: #000000;
-            font-family: Arial, sans-serif;
-            position: relative;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-
-        .print-page svg {
-            display: block;
-            width: auto;
-            height: 42px;
-            max-height: 42px;
-        }
-
-        .print-page > .document-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            flex-shrink: 0;
-            margin: 0 0 6px 0;
-            padding: 0 0 5px 0;
-            border-bottom: 2px solid #000000;
-        }
-
-        .print-page .transaction-info {
-            flex-shrink: 0;
-            margin: 0 0 6px 0;
-        }
-
-        .print-page .table-wrapper {
-            width: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            flex-grow: 1;
-            min-height: 0;
-        }
-
-        .print-page table {
-            width: 100%;
-            border-collapse: collapse;
-            border-spacing: 0;
-        }
-
-        .print-page .approval-section {
-            flex-shrink: 0;
-            margin-top: 8px;
-        }
-
-        .preview-container::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        .preview-container::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-
-        .preview-container::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 10px;
-        }
-
-        .preview-container::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-
-        .barcode-block {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            justify-content: flex-start;
-            flex-shrink: 0;
-            min-width: 55mm;
-        }
-
-        .reservasi-barcode {
-            display: block;
-            width: auto;
-            height: 42px;
-            max-height: 42px;
-            background: #ffffff;
-        }
-
-        .barcode-doc-number {
-            margin-top: 2px;
-            font-family: Arial, sans-serif;
-            font-size: 8px;
-            line-height: 1;
-            font-weight: 700;
-            color: #000000;
-            letter-spacing: 0.2px;
-            text-align: right;
-            white-space: nowrap;
-        }
-
-
-        @media print {
-            @page {
-                size: A4 portrait;
-                margin: 0;
-            }
-
-            html, body {
-                width: 210mm !important;
-                height: 297mm !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-            }
-
-            body * {
-                visibility: hidden;
-            }
-
-            #printable-area, #printable-area * {
-                visibility: visible;
-            }
-
-            #printable-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 210mm;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-
-            .print-page {
-                width: 210mm !important;
-                height: 148.5mm !important;
-                min-width: 210mm !important;
-                min-height: 148.5mm !important;
-                margin: 0 !important;
-                padding: 8mm 10mm !important;
-                box-sizing: border-box;
-                display: flex !important;
-                flex-direction: column !important;
-                background: #ffffff !important;
-                box-shadow: none !important;
-                overflow: hidden !important;
-                position: relative;
-            }
-
-            .print-page:nth-child(odd) {
-                border-bottom: 1px dashed #777777 !important;
-            }
-
-            .print-page:nth-child(even) {
-                border-bottom: none !important;
-            }
-
-            .print-page:nth-child(2n) {
-                break-after: page;
-                page-break-after: always;
-            }
-
-            .print-page:last-child {
-                break-after: auto !important;
-                page-break-after: auto !important;
-            }
-
-            .print-hidden, .print\:hidden {
-                display: none !important;
-            }
-
-            .print-page .print\:hidden {
-                display: none !important;
-            }
-
-            .print-page svg {
-                display: block !important;
-                visibility: visible !important;
-                width: auto !important;
-                height: 42px !important;
-                max-height: 42px !important;
-            }
-
-            .barcode-block {
-                display: flex !important;
-                flex-direction: column !important;
-                align-items: flex-end !important;
-                justify-content: flex-start !important;
-                visibility: visible !important;
-            }
-
-            .print-page .reservasi-barcode {
-                display: block !important;
-                visibility: visible !important;
-                width: auto !important;
-                height: 42px !important;
-                max-height: 42px !important;
-            }
-
-            .barcode-doc-number {
-                display: block !important;
-                visibility: visible !important;
-                font-family: Arial, sans-serif !important;
-                font-size: 8px !important;
-                line-height: 1 !important;
-                font-weight: 700 !important;
-                color: #000000 !important;
-                margin-top: 2px !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="src/Style.css">
+    <link rel="icon" type="image/png" href="./ui/logo.png">
 </head>
 <body class="bg-slate-50 text-slate-900 overflow-hidden font-sans">
     <div id="app" v-cloak class="h-screen w-screen flex">
@@ -295,7 +34,8 @@
 
         <div v-if="!isLoggedIn" class="relative flex-1 flex items-center justify-center p-6 bg-slate-900 overflow-hidden min-h-screen">
     
-            <div class="absolute inset-0 bg-[url('https://media.licdn.com/dms/image/v2/C511BAQE9sGr1n8Ve0w/company-background_10000/company-background_10000/0/1583930720526/bintang_indokarya_gemilang_cover?e=2147483647&v=beta&t=j0UvTPcUAyJtfTJ_B9rRgQbf5KX2cdjB0Mvij1BmtFA')] bg-cover bg-center"></div>
+            <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('./ui/background.png');">
+            </div>
 
             <div class="absolute inset-0 bg-gradient-to-br from-[#0B1120]/60 via-[#0D1425]/40 to-indigo-900/50"></div>
 
@@ -1365,7 +1105,7 @@
                                             class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[8px] font-bold min-w-[16px] h-4 px-1 rounded-full border-2 border-white flex items-center justify-center">{{
                                             cart.length }}</span>
                                     </button>
-                                    <button @click="showImportMode = !showImportMode"
+                                    <button @click="toggleImportMode"
                                         class="h-8 px-3 rounded-lg flex items-center justify-center gap-1.5 border transition-all active:scale-95"
                                         :class="showImportMode ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-indigo-400 hover:text-indigo-600'">
                                         <i class="fa-solid text-[11px]" :class="showImportMode ? 'fa-xmark' : 'fa-file-import'"></i>
@@ -1380,7 +1120,7 @@
                 
                         <div v-if="showImportMode || scannerActive || reservasiScannerActive"
                             class="w-full max-w-7xl mx-auto space-y-3 md:space-y-4 animate-fade-in mb-4">
-                            <div v-if="scannerActive" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div v-if="scannerActive && !showImportMode && !reservasiScannerActive" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                                 <div
                                     class="px-3 py-2.5 md:px-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
                                     <div class="min-w-0">
@@ -1408,7 +1148,7 @@
                                 </div>
                             </div>
                 
-                            <div v-if="reservasiScannerActive"
+                            <div v-if="reservasiScannerActive && !showImportMode && !scannerActive"
                                 class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                                 <div
                                     class="px-3 py-2.5 md:px-4 border-b border-amber-100 bg-amber-50/60 flex items-center justify-between">
@@ -1436,7 +1176,7 @@
                                 </div>
                             </div>
                 
-                            <div v-if="showImportMode" class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
+                            <div v-if="showImportMode && !scannerActive && !reservasiScannerActive" class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
                                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 md:p-4">
                                     <div class="flex items-center gap-2.5 mb-3">
                                         <div
@@ -1505,7 +1245,7 @@
                                 </div>
                             </transition>
                 
-                            <div v-if="showImportMode && previewData.length"
+                            <div v-if="showImportMode && !scannerActive && !reservasiScannerActive && previewData.length"
                                 class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                                 <div
                                     class="px-3 py-2.5 md:px-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1602,7 +1342,7 @@
                             </div>
                         </div>
                 
-                        <div class="mt-3 md:mt-4">
+                        <div v-if="!showImportMode && !scannerActive && !reservasiScannerActive" class="mt-3 md:mt-4">
                             <div v-if="searchResults.length === 0"
                                 class="min-h-[35vh] flex flex-col items-center justify-center text-slate-300 px-4">
                                 <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-3">
@@ -1791,184 +1531,175 @@
                 </main>
                 
                 <main v-if="page === 'inventory' && canAccessPage(page, can)"
-                    class="flex-1 min-w-0 overflow-y-auto bg-slate-50 p-3 sm:p-4 lg:p-5 space-y-4 animate-fade-in custom-scrollbar">
-                    <section class="bg-white border border-slate-200 rounded-xl">
-                        <div class="p-3 sm:p-4">
-                            <div class="flex flex-col xl:flex-row xl:items-center gap-3">
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5">
-                                        <button @click="stockFilter = 'available'"
-                                            :class="stockFilter === 'available' ? 'bg-white text-emerald-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'"
-                                            class="h-8 px-3 rounded-md text-[11px] font-semibold transition-all whitespace-nowrap">
-                                            <i class="fa-solid fa-circle-check mr-1 text-[10px]"></i>Ready
-                                        </button>
-                                        <button v-if="canAny(PERMISSION.VIEW_STOCK, PERMISSION.MASTER_BARANG)"
-                                            @click="stockFilter = 'empty'"
-                                            :class="stockFilter === 'empty' ? 'bg-white text-rose-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'"
-                                            class="h-8 px-3 rounded-md text-[11px] font-semibold transition-all whitespace-nowrap">
-                                            <i class="fa-solid fa-circle-xmark mr-1 text-[10px]"></i>Kosong
-                                        </button>
-                                        <button @click="stockFilter = 'all'"
-                                            :class="stockFilter === 'all' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'"
-                                            class="h-8 px-3 rounded-md text-[11px] font-semibold transition-all whitespace-nowrap">
-                                            <i class="fa-solid fa-layer-group mr-1 text-[10px]"></i>Semua
-                                        </button>
-                                    </div>
+                    class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50 text-slate-700 font-sans">
+                    <div class="bg-white border-b border-slate-200 p-3 sm:p-4 shrink-0">
+                        <div class="flex flex-col xl:flex-row xl:items-center gap-3">
+                            <div class="w-full xl:w-auto shrink-0 overflow-x-auto scrollbar-hide">
+                                <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 min-w-max">
+                                    <button @click="stockFilter = 'available'"
+                                        :class="stockFilter === 'available' ? 'bg-white text-emerald-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'"
+                                        class="h-8 px-3 rounded-md text-[10px] font-semibold transition-all whitespace-nowrap">
+                                        <i class="fa-solid fa-circle-check mr-1 text-[10px]"></i>Ready
+                                    </button>
+                                    <button v-if="canAny(PERMISSION.VIEW_STOCK, PERMISSION.MASTER_BARANG)"
+                                        @click="stockFilter = 'empty'"
+                                        :class="stockFilter === 'empty' ? 'bg-white text-rose-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'"
+                                        class="h-8 px-3 rounded-md text-[10px] font-semibold transition-all whitespace-nowrap">
+                                        <i class="fa-solid fa-circle-xmark mr-1 text-[10px]"></i>Kosong
+                                    </button>
+                                    <button @click="stockFilter = 'all'"
+                                        :class="stockFilter === 'all' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'"
+                                        class="h-8 px-3 rounded-md text-[10px] font-semibold transition-all whitespace-nowrap">
+                                        <i class="fa-solid fa-layer-group mr-1 text-[10px]"></i>Semua
+                                    </button>
                                 </div>
-                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full xl:ml-auto">
-                                    <div class="relative w-full sm:flex-1 lg:w-[320px] xl:w-[400px] 2xl:w-[460px] xl:flex-none group">
-                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <i
-                                                class="fa-solid fa-magnifying-glass text-slate-400 text-xs group-focus-within:text-indigo-500 transition-colors"></i>
-                                        </div>
-                
-                                        <input v-model="inventorySearch" type="text" placeholder="Cari kode atau nama barang..."
-                                            class="w-full h-9 pl-9 pr-20 bg-white border border-slate-200 rounded-lg outline-none text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all">
-                
-                                        <div class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                            <button v-if="inventorySearch" @click="inventorySearch = ''"
-                                                class="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
-                                                title="Clear">
-                                                <i class="fa-solid fa-xmark text-xs"></i>
-                                            </button>
-                
-                                            <button @click="startScanner"
-                                                class="w-7 h-7 flex items-center justify-center rounded-md bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all"
-                                                title="Scan Barcode">
-                                                <i class="fa-solid fa-barcode text-xs"></i>
-                                            </button>
-                                        </div>
+                            </div>
+                            <div class="relative w-full xl:flex-1 min-w-0 group">
+                                <i
+                                    class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs group-focus-within:text-indigo-500 transition-colors"></i>
+                                <input v-model="inventorySearch" type="text" placeholder="Cari kode atau nama barang..."
+                                    class="w-full h-9 pl-9 pr-20 bg-white border border-slate-200 rounded-lg outline-none text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all">
+                                <div class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                    <button v-if="inventorySearch" @click="inventorySearch = ''"
+                                        class="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 transition-all"
+                                        title="Hapus pencarian">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                    <button @click="startScanner"
+                                        class="w-7 h-7 flex items-center justify-center rounded-md bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all"
+                                        title="Scan Barcode">
+                                        <i class="fa-solid fa-barcode text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 w-full xl:w-auto">
+                                <div class="relative flex-1 min-w-0 sm:flex-none sm:w-44 xl:w-40 shrink-0">
+                                    <select v-model="categoryFilter"
+                                        class="w-full h-9 pl-3 pr-8 appearance-none bg-white border border-slate-200 rounded-lg outline-none text-xs font-medium text-slate-600 cursor-pointer focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all">
+                                        <option value="all">Semua Kategori</option>
+                                        <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
+                                    </select>
+                                    <i
+                                        class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button @click="openBon"
+                                        class="relative h-9 px-3 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all">
+                                        <i class="fa-solid fa-boxes-packing text-indigo-300 text-[11px]"></i>
+                                        <span>BON</span>
+                                        <span v-if="reservasiItems.length"
+                                            class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold">{{
+                                            reservasiItems.length }}</span>
+                                    </button>
+                                    <button v-if="can(PERMISSION.EXPORT_EXCEL)" @click="exportExcel" :disabled="isExporting"
+                                        class="h-9 px-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-emerald-400 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all">
+                                        <i :class="isExporting ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-excel'"
+                                            class="text-[11px]"></i>
+                                        <span>{{ isExporting ? 'Processing...' : 'Export' }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end mt-2">
+                            <span class="text-[10px] font-semibold text-slate-400">{{ (publicInventory || []).length }} Item</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 custom-scrollbar" @scroll="handleTableScroll">
+                        <div v-if="loading && (!publicInventory || publicInventory.length === 0)"
+                            class="flex flex-col items-center justify-center h-full min-h-[250px] text-slate-400">
+                            <i class="fa-solid fa-spinner fa-spin text-2xl mb-3 text-indigo-500"></i>
+                            <p class="text-xs font-medium">Memuat inventory...</p>
+                        </div>
+                        <div v-else-if="!publicInventory || publicInventory.length === 0"
+                            class="flex flex-col items-center justify-center h-full min-h-[250px] text-slate-400">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-3"><i
+                                    class="fa-solid fa-box-open text-2xl text-slate-300"></i></div>
+                            <p class="text-sm font-semibold text-slate-600">Tidak ada sparepart</p>
+                            <p class="text-xs text-slate-400 mt-1 text-center">Coba ubah pencarian atau filter inventory.</p>
+                        </div>
+                        <div v-else
+                            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-2.5">
+                            <div v-for="item in publicInventory || []" :key="item.kode"
+                                class="bg-white rounded-xl border border-slate-200 p-2 hover:border-indigo-300 hover:shadow-md transition-all group flex flex-col min-w-0">
+                                <div @click="can(PERMISSION.PHOTO_PREVIEW) && previewPhoto(item)"
+                                    :class="can(PERMISSION.PHOTO_PREVIEW) ? 'cursor-pointer' : 'cursor-not-allowed'"
+                                    class="aspect-[4/3] rounded-lg bg-slate-100 overflow-hidden relative mb-2 border border-slate-100 flex items-center justify-center group">
+                                    <img v-if="getItemCoverPhoto(item)" :src="fixDriveUrl(getItemCoverPhoto(item))"
+                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        loading="lazy">
+                                    <div v-else class="flex flex-col items-center text-slate-300">
+                                        <i :class="can(PERMISSION.PHOTO_PREVIEW) ? 'fa-image' : 'fa-lock'"
+                                            class="fa-solid text-2xl"></i>
+                                        <span class="text-[9px] mt-1">{{ can(PERMISSION.PHOTO_PREVIEW) ? 'No Image' : 'No Access'
+                                            }}</span>
                                     </div>
-                                    <div class="relative w-full sm:w-44">
-                                        <select v-model="categoryFilter"
-                                            class="w-full h-9 pl-3 pr-8 appearance-none bg-white border border-slate-200 rounded-lg outline-none text-xs font-medium text-slate-600 cursor-pointer focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all">
-                                            <option value="all">Semua Kategori</option>
-                                            <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
-                                        </select>
+                                    <div class="absolute top-1.5 right-1.5 z-10">
+                                        <span v-if="item.stok <= 0"
+                                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-500 text-white shadow-sm text-[9px] font-bold">
+                                            <i class="fa-solid fa-circle-xmark text-[8px]"></i> Habis
+                                        </span>
+                                        <span v-else-if="item.stok <= (item.min_stok || 1)"
+                                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-500 text-white shadow-sm text-[9px] font-bold">
+                                            <i class="fa-solid fa-triangle-exclamation text-[8px]"></i> Low Stock
+                                        </span>
+                                        <span v-else
+                                            class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500 text-white shadow-sm text-[9px] font-bold">
+                                            <i class="fa-solid fa-circle-check text-[8px]"></i> Ready
+                                        </span>
+                                    </div>
+                                    <span v-if="can(PERMISSION.PHOTO_PREVIEW) && item.inventory_photos?.length"
+                                        class="absolute bottom-1 right-1 bg-slate-900/70 text-white text-[8px] font-medium px-1.5 py-0.5 rounded-full z-10">
+                                        <i class="fa-solid fa-camera mr-0.5 text-[7px]"></i> {{ item.inventory_photos.length }}
+                                    </span>
+                                    <div v-if="can(PERMISSION.PHOTO_PREVIEW) && getItemCoverPhoto(item)"
+                                        class="absolute inset-0 bg-black/0 group-hover:bg-black/10 flex items-center justify-center transition-all">
                                         <i
-                                            class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[9px] pointer-events-none"></i>
+                                            class="fa-solid fa-expand text-white opacity-0 group-hover:opacity-100 text-sm drop-shadow-md transition-opacity"></i>
                                     </div>
-                                    <div class="flex items-center gap-2 w-full sm:w-auto">
-                                        <button @click="openBon"
-                                            class="relative h-9 flex-1 sm:flex-none px-3.5 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all">
-                                            <i class="fa-solid fa-boxes-packing text-indigo-300 text-[11px]"></i>
-                                            <span>BON</span>
-                                            <span v-if="reservasiItems.length"
-                                                class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold">
-                                                {{ reservasiItems.length }}
-                                            </span>
-                                        </button>
-                
-                                        <button v-if="can(PERMISSION.EXPORT_EXCEL)" @click="exportExcel" :disabled="isExporting"
-                                            class="h-9 flex-1 sm:flex-none px-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-emerald-400 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all">
-                                            <i :class="isExporting ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-file-excel'"
-                                                class="text-[11px]"></i>
-                                            <span>{{ isExporting ? 'Processing...' : 'Export' }}</span>
-                                        </button>
+                                    <div v-if="!can(PERMISSION.PHOTO_PREVIEW) && getItemCoverPhoto(item)"
+                                        class="absolute bottom-1 left-1 bg-slate-900/60 text-white text-[8px] font-medium px-1.5 py-1 rounded-md">
+                                        <i class="fa-solid fa-lock mr-0.5"></i>
                                     </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-1.5 mb-1.5 min-w-0">
+                                    <span
+                                        class="inline-flex px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-[10px] font-bold border border-slate-200 truncate min-w-0 max-w-[48%]">{{
+                                        item.kode }}</span>
+                                    <span
+                                        class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-600 border border-indigo-100 text-[9px] font-semibold truncate min-w-0 max-w-[52%]"><i
+                                            class="fa-solid fa-tag mr-1 shrink-0 text-[8px]"></i><span class="truncate">{{ item.category
+                                            || 'Tanpa Kategori' }}</span></span>
+                                </div>
+                                <h3 class="text-xs font-bold text-slate-800 leading-snug line-clamp-2 min-h-8 uppercase"
+                                    :title="item.nama">{{ item.nama }}</h3>
+                                <div class="mt-auto pt-2 mt-2 border-t border-slate-100">
+                                    <div class="flex items-center justify-between gap-1.5 min-w-0">
+                                        <div class="flex items-center gap-1 min-w-0 flex-1">
+                                            <i class="fa-solid fa-location-dot text-slate-400 text-[9px] shrink-0"></i>
+                                            <span class="text-[9px] font-semibold text-slate-600 truncate"
+                                                :title="item.lokasi || 'GUDANG'">{{ item.lokasi || 'GUDANG' }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span v-if="can(PERMISSION.VIEW_STOCK)"
+                                                :class="item.stok <= (item.min_stok || 1) ? 'text-rose-600' : 'text-emerald-600'"
+                                                class="text-[10px] font-bold tabular-nums">{{ item.stok }}</span>
+                                            <span class="text-[9px] font-semibold text-slate-500 uppercase">{{ item.satuan || '-'
+                                                }}</span>
+                                        </div>
+                                    </div>
+                                    <button @click="bukaPopUpReservasi(item)"
+                                        class="w-full h-8 mt-2 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-100 hover:border-indigo-600 font-semibold flex items-center justify-center gap-1.5 text-[10px] transition-all"><i
+                                            class="fa-solid fa-plus"></i><span>Tambah BON</span></button>
                                 </div>
                             </div>
                         </div>
-                    </section>
-                    <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <div @scroll="handleTableScroll" class="overflow-y-auto max-h-[calc(100vh-190px)] custom-scrollbar">
-                                <table class="w-full min-w-[850px] text-xs border-collapse">
-                                    <thead class="sticky top-0 z-20 bg-slate-50">
-                                        <tr class="border-b border-slate-200">
-                                            <th
-                                                class="px-4 py-2.5 w-[13%] text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Kode</th>
-                                            <th
-                                                class="px-4 py-2.5 w-[27%] text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Nama Sparepart</th>
-                                            <th
-                                                class="px-4 py-2.5 w-[13%] text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Kategori</th>
-                                            <th
-                                                class="px-4 py-2.5 w-[10%] text-left text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Satuan</th>
-                                            <th
-                                                class="px-4 py-2.5 w-[12%] text-center text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Lokasi</th>
-                                            <th v-if="can(PERMISSION.VIEW_STOCK)"
-                                                class="px-4 py-2.5 w-[10%] text-center text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Stok</th>
-                                            <th v-if="can(PERMISSION.PHOTO_PREVIEW)"
-                                                class="px-4 py-2.5 w-[15%] text-center text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                                Foto</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-100">
-                                        <tr v-for="item in publicInventory || []" :key="item.kode"
-                                            class="group hover:bg-indigo-50/30 transition-colors">
-                                            <td class="px-4 py-2.5 align-middle">
-                                                <div class="flex flex-col gap-1">
-                                                    <button @click="bukaPopUpReservasi(item)"
-                                                        class="w-fit flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline uppercase transition-colors">
-                                                        <i class="fa-solid fa-plus text-[9px]"></i>{{ item.kode }}
-                                                    </button>
-                                                    <div>
-                                                        <span v-if="item.stok <= 0"
-                                                            class="inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold rounded bg-rose-50 text-rose-600 border border-rose-100">Habis</span>
-                                                        <span v-else-if="item.stok <= (item.min_stok || 1)"
-                                                            class="inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold rounded bg-amber-50 text-amber-600 border border-amber-100">Low</span>
-                                                        <span v-else
-                                                            class="inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold rounded bg-emerald-50 text-emerald-600 border border-emerald-100">Ready</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="px-4 py-2.5 align-middle">
-                                                <div class="font-semibold text-[11px] text-slate-700 uppercase leading-5 break-words">{{
-                                                    item.nama }}</div>
-                                            </td>
-                                            <td class="px-4 py-2.5 align-middle">
-                                                <span
-                                                    class="inline-flex max-w-full px-2 py-1 text-[9px] font-semibold rounded-md bg-indigo-50 text-indigo-600 border border-indigo-100 uppercase truncate">{{
-                                                    item.category || '-' }}</span>
-                                            </td>
-                                            <td class="px-4 py-2.5 align-middle">
-                                                <span class="text-[10px] font-medium text-slate-500 uppercase">{{ item.satuan || '-'
-                                                    }}</span>
-                                            </td>
-                                            <td class="px-4 py-2.5 text-center align-middle">
-                                                <span
-                                                    class="inline-flex px-2 py-1 text-[9px] font-semibold rounded-md bg-slate-100 text-slate-600 border border-slate-200">{{ item.lokasi || 'GUDANG' }}</span>
-                                            </td>
-                                            <td v-if="can(PERMISSION.VIEW_STOCK)" class="px-4 py-2.5 text-center align-middle">
-                                                <span
-                                                    :class="item.stok <= item.min_stok ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'"
-                                                    class="inline-flex items-center justify-center min-w-[42px] h-7 px-2 rounded-md border text-[11px] font-bold">{{
-                                                    item.stok }}</span>
-                                            </td>
-                                            <td v-if="can(PERMISSION.PHOTO_PREVIEW)" class="px-4 py-2.5 text-center align-middle">
-                                                <button @click="previewPhoto(item)"
-                                                    class="relative w-9 h-9 mx-auto rounded-md overflow-hidden bg-slate-100 border border-slate-200 hover:border-indigo-400 hover:ring-2 hover:ring-indigo-500/10 transition-all">
-                                                    <img v-if="(item.inventory_photos || []).length"
-                                                        :src="fixDriveUrl((item.inventory_photos.find(p => p.is_cover) || item.inventory_photos[0]).photo_url)"
-                                                        class="w-full h-full object-cover" />
-                                                    <span v-else
-                                                        class="w-full h-full flex items-center justify-center text-[8px] font-medium text-slate-400">No
-                                                        IMG</span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <div v-if="loading" class="px-4 py-5 border-t border-slate-100 flex items-center justify-center">
-                                    <div class="flex items-center gap-2 text-indigo-600">
-                                        <i class="fa-solid fa-circle-notch fa-spin text-xs"></i>
-                                        <span class="text-[10px] font-semibold">Memuat data...</span>
-                                    </div>
-                                </div>
-                                <div v-if="!hasMore && (publicInventory && publicInventory.length > 0)"
-                                    class="px-4 py-4 border-t border-slate-100 text-center">
-                                    <span class="text-[9px] font-semibold uppercase tracking-widest text-slate-400">Semua sparepart
-                                        telah ditampilkan</span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+                        <div v-if="loading && publicInventory && publicInventory.length > 0"
+                            class="flex justify-center py-5 text-indigo-500 text-xs"><i
+                                class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat data berikutnya...</div>
+                        <div v-if="!hasMore && publicInventory && publicInventory.length > 0" class="py-5 text-center"><span
+                                class="text-[9px] font-semibold uppercase tracking-widest text-slate-400">Semua sparepart telah
+                                ditampilkan</span></div>
+                    </div>
                 </main>
                 
                 <main v-if="page === 'reservasi' && canAccessPage(page, can)"
@@ -2642,259 +2373,310 @@
                     </div>
                 </main>
 
-                <main v-if="page === 'scrap_monitoring' && canAccessPage(page, can)" class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50">
-                    <div class="py-3 px-4 md:px-6 bg-white border-b border-slate-200/80 flex flex-row items-center justify-between gap-4 z-20 shadow-sm shrink-0">
-                        <div class="min-w-0">
-                            <h2 class="text-sm md:text-base font-black text-slate-800 uppercase tracking-tight flex items-center gap-2">
-                                <i class="fa-solid fa-recycle text-teal-600"></i>
-                                <span>Monitoring Scrap</span>
-                            </h2>
-                            <p class="hidden md:block text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                                Pencatatan manual suku cadang bekas (Maks. 1000 Data)
-                            </p>
+                <main v-if="page === 'scrap_monitoring' && canAccessPage(page, can)"
+                    class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/70">
+                    <!-- Top Header -->
+                    <header
+                        class="px-4 md:px-6 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-recycle text-sm"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-800 leading-tight">Monitoring Scrap</h2>
+                                <p class="text-[11px] text-slate-400">Kelola & pantau riwayat penukaran barang bekas</p>
+                            </div>
                         </div>
-                        
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button @click="showScrapInput = !showScrapInput" 
-                                class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm border"
-                                :class="showScrapInput ? 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100' : 'bg-teal-600 border-teal-600 text-white hover:bg-teal-700 active:scale-95'">
-                                <i class="fa-solid" :class="showScrapInput ? 'fa-xmark' : (scrap.isEditing.value ? 'fa-pen-to-square' : 'fa-plus')"></i>
-                                <span>
-                                    {{ showScrapInput ? 'Tutup Input' : (scrap.isEditing.value ? 'Lihat Mode Edit' : 'Input Baru') }}
-                                </span>
+                
+                        <div class="flex items-center gap-2">
+                            <button @click="scrap.showScrapFilter.value = !scrap.showScrapFilter.value" type="button"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition"
+                                :class="scrap.showScrapFilter.value ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'">
+                                <i class="fa-solid fa-sliders"></i>
+                                <span class="hidden sm:inline">Filter</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"
+                                    :class="scrap.showScrapFilter.value ? 'rotate-180' : ''"></i>
+                            </button>
+                            <button @click="showScrapInput = !showScrapInput" type="button"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition active:scale-95 shadow-sm"
+                                :class="showScrapInput ? 'bg-slate-100 text-slate-600 hover:bg-slate-200 shadow-none' : 'bg-teal-600 text-white hover:bg-teal-700'">
+                                <i class="fa-solid" :class="showScrapInput ? 'fa-xmark' : 'fa-plus'"></i>
+                                <span>{{ showScrapInput ? 'Tutup' : 'Input Baru' }}</span>
                             </button>
                         </div>
-                    </div>
-
-                    <div class="flex-1 overflow-y-auto p-3 md:p-6 custom-scrollbar flex flex-col gap-5">
-                        
-                        <div v-if="showScrapInput" class="w-full bg-white p-5 md:p-6 rounded-2xl border border-slate-200 shadow-sm h-fit space-y-5 animate-in fade-in slide-in-from-top-4 duration-300">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                <h3 class="font-black text-xs uppercase text-teal-600 tracking-wider flex items-center gap-2">
-                                    <i class="fa-solid" :class="scrap.isEditing.value ? 'fa-user-pen' : 'fa-file-circle-plus'"></i>
-                                    <span>{{ scrap.isEditing.value ? 'Edit Rekor Data' : 'Input Catatan Manual' }}</span>
-                                </h3>
-                                <span v-if="scrap.isEditing.value" class="bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-0.5 rounded-lg text-[9px] font-black tracking-wider uppercase animate-pulse">MODE EDIT</span>
+                    </header>
+                
+                    <!-- Scrollable Content -->
+                    <div class="flex-1 overflow-y-auto p-3 md:p-6 space-y-4">
+                
+                        <!-- Form Input / Edit Section -->
+                        <section v-if="showScrapInput" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between"
+                                :class="scrap.isEditing.value ? 'bg-amber-50/60' : 'bg-slate-50/50'">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid text-xs"
+                                        :class="scrap.isEditing.value ? 'fa-pen-to-square text-amber-600' : 'fa-circle-plus text-teal-600'"></i>
+                                    <h3 class="text-xs font-bold text-slate-800">
+                                        {{ scrap.isEditing.value ? 'Edit Data Scrap' : 'Input Scrap Baru' }}
+                                    </h3>
+                                </div>
+                                <span v-if="scrap.isEditing.value"
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold tracking-wide">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>MODE EDIT
+                                </span>
                             </div>
-                            
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                <div>
-                                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Pilih Komoditas</label>
-                                    <div class="relative">
-                                        <select v-model="scrap.selectedItemType.value" 
-                                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner appearance-none cursor-pointer">
+                
+                            <div class="p-4 space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                                    <div>
+                                        <label class="ui-label">Komoditas</label>
+                                        <select v-model="scrap.selectedItemType.value" class="ui-input">
                                             <option v-for="opt in scrap.itemOptions" :key="opt" :value="opt">{{ opt }}</option>
                                         </select>
-                                        <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[10px]"></i>
                                     </div>
-                                </div>
-
-                                <div v-if="scrap.selectedItemType.value === 'Input Manual'" class="animate-in fade-in duration-200">
-                                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Nama Barang</label>
-                                    <input v-model="scrap.form.value.nama_barang" type="text" placeholder="Masukkan nama barang bekas..."
-                                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner">
-                                </div>
-
-                                <div>
-                                    <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Tanggal Penukaran <span class="text-rose-500">*</span></label>
-                                    <input v-model="scrap.form.value.tgl_penukaran" type="date"
-                                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner">
-                                </div>
-
-                                <div class="grid grid-cols-3 gap-3">
-                                    <div class="col-span-2">
-                                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Department <span class="text-rose-500">*</span></label>
-                                        <input v-model="scrap.form.value.department" list="scrapDeptList" placeholder="Pilih Dept..."
-                                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner">
+                                    <div v-if="scrap.selectedItemType.value === 'Input Manual'">
+                                        <label class="ui-label">Nama Barang <span class="text-rose-500">*</span></label>
+                                        <input v-model="scrap.form.value.nama_barang" type="text" placeholder="Contoh: Kabel bekas"
+                                            class="ui-input">
+                                    </div>
+                                    <div>
+                                        <label class="ui-label">Tanggal Penukaran <span class="text-rose-500">*</span></label>
+                                        <input v-model="scrap.form.value.tgl_penukaran" type="date" class="ui-input">
+                                    </div>
+                                    <div>
+                                        <label class="ui-label">Department <span class="text-rose-500">*</span></label>
+                                        <input v-model="scrap.form.value.department" list="scrapDeptList"
+                                            placeholder="Pilih atau ketik department" class="ui-input">
                                         <datalist id="scrapDeptList">
-                                            <option v-for="dept in scrap.departments.value" :key="dept" :value="dept">{{ dept }}</option>
+                                            <option v-for="dept in scrap.departments.value" :key="dept" :value="dept"></option>
                                         </datalist>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Qty <span class="text-rose-500">*</span></label>
-                                        <input v-model.number="scrap.form.value.qty" type="number" min="1"
-                                            class="w-full px-2 py-3 bg-slate-50 border border-slate-200 rounded-xl font-black text-center text-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner">
+                                        <label class="ui-label">Quantity <span class="text-rose-500">*</span></label>
+                                        <input v-model.number="scrap.form.value.qty" type="number" min="1" placeholder="0"
+                                            class="ui-input">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        <div>
+                                            <label class="ui-label">Awal Pakai</label>
+                                            <input v-model="scrap.form.value.tgl_awal_pakai" type="date"
+                                                :disabled="!scrap.isDateRangeRequired.value"
+                                                class="ui-input disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed">
+                                        </div>
+                                        <div>
+                                            <label class="ui-label">Akhir Pakai</label>
+                                            <input v-model="scrap.form.value.tgl_akhir_pakai" type="date"
+                                                :disabled="!scrap.isDateRangeRequired.value"
+                                                class="ui-input disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed">
+                                        </div>
                                     </div>
                                 </div>
-
-                                <div class="grid grid-cols-2 gap-3 transition-opacity duration-200" :class="!scrap.isDateRangeRequired.value ? 'lg:col-span-1 opacity-35' : 'lg:col-span-1'">
-                                    <div>
-                                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest truncate">Tgl Awal Pakai</label>
-                                        <input v-model="scrap.form.value.tgl_awal_pakai" type="date" :disabled="!scrap.isDateRangeRequired.value"
-                                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner disabled:cursor-not-allowed">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[10px] font-black text-slate-400 uppercase mb-1.5 ml-1 tracking-widest truncate">Tgl Akhir Pakai</label>
-                                        <input v-model="scrap.form.value.tgl_akhir_pakai" type="date" :disabled="!scrap.isDateRangeRequired.value"
-                                            class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 focus:bg-white focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 transition-all outline-none text-xs shadow-inner disabled:cursor-not-allowed">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                                <button type="button" @click="scrap.cancelEdit" :disabled="scrap.loading.value"
-                                    class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-500 border border-slate-200 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-1.5 active:scale-95">
-                                    <i class="fa-solid fa-arrow-rotate-left"></i>
-                                    <span>{{ scrap.isEditing.value ? 'Batal Edit' : 'Reset Form' }}</span>
-                                </button>
-                                
-                                <button @click="scrap.submitScrap" 
-                                    :disabled="scrap.loading.value || scrap.isFormInvalid.value"
-                                    class="px-5 py-2.5 bg-slate-900 text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-teal-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-900 transition-all shadow-md active:scale-95">
-                                    {{ scrap.isEditing.value ? 'Simpan Perubahan' : 'Simpan Scrap' }}
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="w-full space-y-5">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div class="bg-white p-4 border border-slate-200/80 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
-                                    <div class="w-11 h-11 bg-teal-50 border border-teal-100 text-teal-600 flex items-center justify-center rounded-xl text-md shrink-0"><i class="fa-solid fa-boxes-packing"></i></div>
-                                    <div class="min-w-0">
-                                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate">Total Qty Scrap</p>
-                                        <h4 class="text-lg font-black text-slate-800 truncate">{{ scrap.summary.value.totalQty }} <span class="text-xs font-bold text-slate-400">PCS</span></h4>
-                                    </div>
-                                </div>
-                                <div class="bg-white p-4 border border-slate-200/80 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
-                                    <div class="w-11 h-11 bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center rounded-xl text-md shrink-0"><i class="fa-solid fa-list-check"></i></div>
-                                    <div class="min-w-0">
-                                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate">Total Hasil Filter</p>
-                                        <h4 class="text-lg font-black text-slate-800 truncate">{{ scrap.summary.value.totalRecords }} <span class="text-xs font-bold text-slate-400">Baris</span></h4>
-                                    </div>
-                                </div>
-                                <div class="bg-white p-4 border border-slate-200/80 rounded-2xl flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
-                                    <div class="w-11 h-11 bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center rounded-xl text-md shrink-0"><i class="fa-solid fa-industry"></i></div>
-                                    <div class="min-w-0">
-                                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest truncate">Dept Terbanyak</p>
-                                        <h4 class="text-xs font-black text-slate-800 truncate uppercase bg-slate-100 px-2 py-1 rounded-md w-max border border-slate-200 mt-0.5">{{ scrap.summary.value.topDept || '-' }}</h4>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="w-full bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-                                        <i class="fa-solid fa-sliders text-teal-500"></i> Panel Filter Data
-                                    </h4>
-                                    <button @click="scrap.resetFilters" class="text-[10px] font-black uppercase tracking-wider text-rose-500 hover:text-rose-700 transition flex items-center gap-1">
-                                        <i class="fa-solid fa-trash-can text-[9px]"></i> Bersihkan
+                
+                                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-slate-100">
+                                    <button type="button" @click="scrap.cancelEdit" :disabled="scrap.loading.value"
+                                        class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition disabled:opacity-50">
+                                        {{ scrap.isEditing.value ? 'Batal' : 'Reset' }}
+                                    </button>
+                                    <button type="button" @click="scrap.submitScrap"
+                                        :disabled="scrap.loading.value || scrap.isFormInvalid.value"
+                                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+                                        <i class="fa-solid"
+                                            :class="scrap.loading.value ? 'fa-circle-notch animate-spin' : 'fa-save'"></i>
+                                        <span>{{ scrap.isEditing.value ? 'Simpan Perubahan' : 'Simpan Scrap' }}</span>
                                     </button>
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    <div>
-                                        <label class="block text-[9px] font-black text-slate-400 uppercase mb-1.5 ml-0.5 tracking-wider">Cari Nama Barang</label>
-                                        <div class="relative">
-                                            <input v-model="scrap.searchQuery.value" type="text" placeholder="Ketik nama barang..." 
-                                                class="w-full pl-8 pr-3 py-2 bg-slate-50 text-xs font-bold border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white transition shadow-inner">
-                                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
+                            </div>
+                        </section>
+                
+                        <!-- Filter Section -->
+                        <section v-if="scrap.showScrapFilter.value"
+                            class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-filter text-teal-600"></i>Filter Data
+                                </h3>
+                                <button @click="scrap.resetFilters" type="button"
+                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:text-rose-700 transition">
+                                    <i class="fa-solid fa-rotate-left"></i>Reset Filter
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                <div class="relative">
+                                    <i
+                                        class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                                    <input v-model="scrap.searchQuery.value" type="text" placeholder="Cari nama barang..."
+                                        class="ui-input pl-8">
+                                </div>
+                                <select v-model="scrap.filterDept.value" class="ui-input">
+                                    <option value="">Semua Department</option>
+                                    <option v-for="dept in scrap.departments.value" :key="dept" :value="dept">{{ dept }}</option>
+                                </select>
+                                <input v-model="scrap.filterStartDate.value" type="date" class="ui-input" title="Tanggal mulai">
+                                <input v-model="scrap.filterEndDate.value" type="date" class="ui-input" title="Tanggal selesai">
+                            </div>
+                        </section>
+                
+                        <!-- Data Table & Mobile Card Section -->
+                        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                            <!-- Toolbar -->
+                            <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-slate-100">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-xs font-bold text-slate-800">Riwayat Scrap</h3>
+                                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                                        {{ scrap.filteredScrapList.value.length }} Data
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button v-if="can(PERMISSION.EXPORT_EXCEL)" @click="scrap.exportScrapExcel" type="button"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/70 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition">
+                                        <i class="fa-solid fa-file-excel"></i>
+                                        <span class="hidden sm:inline">Export</span>
+                                    </button>
+                                    <button @click="scrap.loadScrapData" :disabled="scrap.loading.value" type="button"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition disabled:opacity-50">
+                                        <i class="fa-solid fa-rotate-right" :class="scrap.loading.value ? 'animate-spin' : ''"></i>
+                                        <span class="hidden sm:inline">Refresh</span>
+                                    </button>
+                                </div>
+                            </div>
+                
+                            <!-- DESKTOP: Table View -->
+                            <div class="hidden md:block overflow-x-auto max-h-[62vh] overflow-y-auto">
+                                <table class="w-full text-left text-xs whitespace-nowrap border-collapse">
+                                    <thead
+                                        class="bg-slate-50/95 backdrop-blur-sm text-slate-500 text-[10px] uppercase tracking-wider font-bold sticky top-0 z-10 border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-3">Tanggal Input</th>
+                                            <th class="px-4 py-3">Nama Barang</th>
+                                            <th class="px-4 py-3">Periode Pakai</th>
+                                            <th class="px-4 py-3">Tgl Tukar</th>
+                                            <th class="px-4 py-3">Department</th>
+                                            <th class="px-4 py-3 text-center">Qty</th>
+                                            <th class="px-4 py-3">User</th>
+                                            <th v-if="canAny(PERMISSION.SCRAP_EDIT, PERMISSION.SCRAP_DELETE)"
+                                                class="px-4 py-3 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-slate-600">
+                                        <tr v-for="row in scrap.filteredScrapList.value" :key="row.id"
+                                            class="hover:bg-slate-50/80 transition-colors">
+                                            <td class="px-4 py-3 text-slate-400 text-[11px]">
+                                                {{ row.created_at ? new Date(row.created_at).toLocaleString("id-ID", { dateStyle:
+                                                'medium', timeStyle: 'short' }) : '-' }}
+                                            </td>
+                                            <td class="px-4 py-3 font-semibold text-slate-800 whitespace-normal min-w-[180px]">
+                                                {{ row.nama_barang }}
+                                            </td>
+                                            <td class="px-4 py-3 text-slate-500">
+                                                <span v-if="row.tgl_awal_pakai && row.tgl_akhir_pakai" class="text-[11px]">
+                                                    {{ row.tgl_awal_pakai }} <span class="text-slate-300 mx-0.5">→</span> {{
+                                                    row.tgl_akhir_pakai }}
+                                                </span>
+                                                <span v-else class="text-slate-300">-</span>
+                                            </td>
+                                            <td class="px-4 py-3 font-medium text-slate-700">{{ row.tgl_penukaran }}</td>
+                                            <td class="px-4 py-3">
+                                                <span
+                                                    class="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                                    {{ row.department }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <span
+                                                    class="inline-flex items-center justify-center min-w-[32px] px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 font-bold">
+                                                    {{ row.qty }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-slate-400 text-[11px]">{{ row.created_by }}</td>
+                                            <td v-if="canAny(PERMISSION.SCRAP_EDIT, PERMISSION.SCRAP_DELETE)" class="px-4 py-3">
+                                                <div class="flex items-center justify-end gap-1">
+                                                    <button v-if="can(PERMISSION.SCRAP_EDIT)"
+                                                        @click="showScrapInput = true; scrap.editRow(row)" type="button"
+                                                        class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition"
+                                                        title="Edit">
+                                                        <i class="fa-solid fa-pen text-[11px]"></i>
+                                                    </button>
+                                                    <button v-if="can(PERMISSION.SCRAP_DELETE)"
+                                                        @click="scrap.deleteRow(row.id, row.nama_barang)" type="button"
+                                                        class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                                        title="Hapus">
+                                                        <i class="fa-solid fa-trash text-[11px]"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                
+                            <!-- MOBILE: Card List View -->
+                            <div class="md:hidden divide-y divide-slate-100 max-h-[65vh] overflow-y-auto">
+                                <div v-for="row in scrap.filteredScrapList.value" :key="'mob-'+row.id"
+                                    class="p-3.5 hover:bg-slate-50/70 transition-colors">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800 leading-snug">{{ row.nama_barang }}</p>
+                                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                                <span
+                                                    class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                                    {{ row.department }}
+                                                </span>
+                                                <span class="text-[10px] text-slate-400">
+                                                    <i class="fa-regular fa-calendar mr-1"></i>{{ row.tgl_penukaran }}
+                                                </span>
+                                            </div>
                                         </div>
+                                        <span
+                                            class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-xs font-extrabold">
+                                            {{ row.qty }} <span class="text-[10px] font-semibold ml-1 text-teal-600/80">qty</span>
+                                        </span>
                                     </div>
-                                    <div>
-                                        <label class="block text-[9px] font-black text-slate-400 uppercase mb-1.5 ml-0.5 tracking-wider">Filter Department</label>
-                                        <div class="relative">
-                                            <select v-model="scrap.filterDept.value" class="w-full pl-3 pr-8 py-2 bg-slate-50 text-xs font-bold border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white transition appearance-none cursor-pointer shadow-inner">
-                                                <option value="">-- Semua Dept --</option>
-                                                <option v-for="dept in scrap.departments.value" :key="dept" :value="dept">{{ dept }}</option>
-                                            </select>
-                                            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[9px]"></i>
+                
+                                    <div v-if="row.tgl_awal_pakai && row.tgl_akhir_pakai" class="mt-2 text-[11px] text-slate-500">
+                                        <span class="text-slate-400">Periode:</span> {{ row.tgl_awal_pakai }} → {{ row.tgl_akhir_pakai
+                                        }}
+                                    </div>
+                
+                                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                        <div class="text-[10px] text-slate-400 truncate">
+                                            {{ row.created_by }} · {{ row.created_at ? new
+                                            Date(row.created_at).toLocaleDateString("id-ID") : '-' }}
                                         </div>
-                                    </div>
-                                    <div>
-                                        <label class="block text-[9px] font-black text-slate-400 uppercase mb-1.5 ml-0.5 tracking-wider">Tgl Input (Mulai)</label>
-                                        <input v-model="scrap.filterStartDate.value" type="date" class="w-full px-3 py-1.5 bg-slate-50 text-xs font-bold border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white transition shadow-inner">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[9px] font-black text-slate-400 uppercase mb-1.5 ml-0.5 tracking-wider">Tgl Input (Selesai)</label>
-                                        <input v-model="scrap.filterEndDate.value" type="date" class="w-full px-3 py-1.5 bg-slate-50 text-xs font-bold border border-slate-200 rounded-xl outline-none focus:border-teal-500 focus:bg-white transition shadow-inner">
+                                        <div v-if="canAny(PERMISSION.SCRAP_EDIT, PERMISSION.SCRAP_DELETE)"
+                                            class="flex items-center gap-1.5 shrink-0">
+                                            <button v-if="can(PERMISSION.SCRAP_EDIT)" @click="showScrapInput = true; scrap.editRow(row)"
+                                                type="button"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 text-[10px] font-semibold hover:bg-amber-50 hover:text-amber-700 transition">
+                                                <i class="fa-solid fa-pen"></i>Edit
+                                            </button>
+                                            <button v-if="can(PERMISSION.SCRAP_DELETE)"
+                                                @click="scrap.deleteRow(row.id, row.nama_barang)" type="button"
+                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-rose-200/70 bg-rose-50/50 text-rose-600 transition">
+                                                <i class="fa-solid fa-trash text-[10px]"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-
-                            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                                <div class="p-4 border-b border-slate-100 bg-slate-50/50 flex flex-row items-center justify-between gap-3">
-                                    <h3 class="font-black text-slate-800 uppercase text-xs tracking-wider flex items-center gap-1.5">
-                                        <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
-                                        <span>Riwayat Pengumpulan</span>
-                                    </h3>
-                                    
-                                    <div class="flex items-center gap-2">
-                                        <button v-if="can(PERMISSION.EXPORT_EXCEL)" @click="scrap.exportScrapExcel" 
-                                            class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 border border-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-sm transition flex items-center gap-1.5 active:scale-95">
-                                            <i class="fa-solid fa-file-excel"></i>
-                                            <span class="hidden sm:inline">Export</span>
-                                        </button>
-
-                                        <button @click="scrap.loadScrapData" :disabled="scrap.loading.value"
-                                            class="px-3 py-1.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5 active:scale-95">
-                                            <i class="fa-solid fa-rotate-right" :class="scrap.loading.value ? 'animate-spin' : ''"></i> 
-                                            <span class="hidden sm:inline">Refresh</span>
-                                        </button>
-                                    </div>
+                
+                            <!-- Empty State (Shared) -->
+                            <div v-if="scrap.filteredScrapList.value.length === 0" class="py-14 px-4 text-center">
+                                <div
+                                    class="w-12 h-12 mx-auto mb-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300">
+                                    <i class="fa-solid fa-folder-open text-lg"></i>
                                 </div>
-                                
-                                <div class="overflow-x-auto max-h-[480px] custom-scrollbar">
-                                    <table class="w-full text-left border-collapse whitespace-nowrap min-w-[800px]">
-                                        <thead class="bg-slate-900 text-white sticky top-0 z-10 shadow-sm">
-                                            <tr>
-                                                <th class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest w-40">Tanggal Input Data</th>
-                                                <th class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest">Nama Barang</th>
-                                                <th class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest w-44">Periode Pakai</th>
-                                                <th class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest w-32">Tgl Tukar</th>
-                                                <th class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest text-center w-28">Department</th>
-                                                <th class="px-4 py-3.5 text-[9px] font-black uppercase tracking-widest text-center w-20">Qty</th>
-                                                <th class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest w-32">User</th>
-                                                <th v-if="canAny(PERMISSION.SCRAP_EDIT, PERMISSION.SCRAP_DELETE)" class="px-5 py-3.5 text-[9px] font-black uppercase tracking-widest text-center w-24">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-slate-100 text-xs font-bold text-slate-600">
-                                            <tr v-for="row in scrap.filteredScrapList.value" :key="row.id" class="hover:bg-slate-50/60 transition-colors">
-                                                <td class="px-5 py-3.5 font-mono text-[11px] text-indigo-500">
-                                                    {{ row.created_at ? new Date(row.created_at).toLocaleString("id-ID") : '-' }}
-                                                </td>
-                                                <td class="px-5 py-3.5 font-bold text-slate-800 uppercase whitespace-normal break-words max-w-xs">
-                                                    {{ row.nama_barang }}
-                                                </td>
-                                                <td class="px-5 py-3.5 text-[11px] font-medium text-slate-500">
-                                                    <span v-if="row.tgl_awal_pakai && row.tgl_akhir_pakai" class="flex items-center gap-1">
-                                                        <i class="fa-regular fa-calendar-check text-slate-400"></i>
-                                                        <span>{{ row.tgl_awal_pakai }} <span class="text-slate-300">→</span> {{ row.tgl_akhir_pakai }}</span>
-                                                    </span>
-                                                    <span v-else class="text-slate-300 font-normal italic">Tidak Ada Periode</span>
-                                                </td>
-                                                <td class="px-5 py-3.5">
-                                                    <span class="bg-teal-50 border border-teal-100 text-teal-700 px-2 py-0.5 rounded-md text-[11px] font-mono">{{ row.tgl_penukaran }}</span>
-                                                </td>
-                                                <td class="px-5 py-3.5 text-center uppercase">
-                                                    <span class="bg-slate-100 px-2 py-0.5 border border-slate-200 rounded text-[10px] font-black text-slate-700">{{ row.department }}</span>
-                                                </td>
-                                                <td class="px-4 py-3.5 text-center font-black text-indigo-600 text-sm">{{ row.qty }}</td>
-                                                <td class="px-5 py-3.5 text-[10px] font-black uppercase tracking-wide text-slate-400">{{ row.created_by }}</td>
-                                                
-                                                <td v-if="canAny(PERMISSION.SCRAP_EDIT, PERMISSION.SCRAP_DELETE)" class="px-5 py-3 text-center space-x-1.5">
-                                                    <button v-if="can(PERMISSION.SCRAP_EDIT)" @click="showScrapInput = true; scrap.editRow(row)" 
-                                                        class="p-1.5 bg-amber-50 text-amber-600 border border-amber-200 hover:bg-amber-500 hover:text-white rounded-lg text-xs transition active:scale-90" title="Edit">
-                                                        <i class="fa-solid fa-pen-to-square"></i>
-                                                    </button>
-                                                    <button v-if="can(PERMISSION.SCRAP_DELETE)" @click="scrap.deleteRow(row.id, row.nama_barang)" 
-                                                        class="p-1.5 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white rounded-lg text-xs transition active:scale-90" title="Hapus">
-                                                        <i class="fa-solid fa-trash"></i>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                            <tr v-if="scrap.filteredScrapList.value.length === 0">
-                                                <td :colspan="canAny(PERMISSION.SCRAP_EDIT, PERMISSION.SCRAP_DELETE) ? 8 : 7" class="text-center py-16 text-slate-400 uppercase tracking-widest text-[11px] font-black bg-slate-50/30">
-                                                    <div class="flex flex-col items-center justify-center gap-2">
-                                                        <i class="fa-solid fa-folder-open text-slate-300 text-xl"></i>
-                                                        <span>Data Tidak Ditemukan</span>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <p class="text-xs font-bold text-slate-700">Tidak ada data ditemukan</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Coba ubah kata kunci filter atau tambahkan data baru.</p>
                             </div>
-
-                        </div>
+                
+                            <!-- Footer -->
+                            <div
+                                class="px-4 py-2 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-[10px] text-slate-400">
+                                <span>Menampilkan <strong class="text-slate-600">{{ scrap.filteredScrapList.value.length }}</strong>
+                                    data</span>
+                                <span class="hidden sm:inline">Monitoring Scrap</span>
+                            </div>
+                        </section>
                     </div>
                 </main>
 
@@ -4063,121 +3845,170 @@
             </div>
         </div>
 
-        <div v-if="showImportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-fade-in">
-            <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden border border-slate-100">
-                
-                <!-- Header -->
-                <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-md shadow-emerald-100">
-                            <i class="fa-solid fa-file-import text-sm"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide">Import Massal via Excel</h3>
-                            <p class="text-xs text-slate-400 font-medium">Copy kolom di Excel lalu paste langsung ke area text box di bawah</p>
-                        </div>
+        <div v-if="showImportModal"
+            class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+                <div class="p-6 border-b flex justify-between items-center bg-slate-50">
+                    <div>
+                        <h3 class="font-black text-slate-800 text-sm uppercase">Inventory Management</h3>
+                        <p class="text-xs text-slate-400">Import barang dan refresh stok massal</p>
                     </div>
-                    <button @click="showImportModal = false" class="text-slate-400 hover:text-rose-500 transition-colors">
-                        <i class="fa-solid fa-circle-xmark text-xl"></i>
-                    </button>
+                    <button @click="showImportModal = false" class="text-rose-500 text-xl"><i
+                            class="fa-solid fa-circle-xmark"></i></button>
                 </div>
-
-                <!-- Body -->
-                <div class="flex-1 p-6 overflow-y-auto space-y-4 custom-scrollbar">
-                    <!-- Info Petunjuk Struktur -->
-                    <div class="p-4 bg-indigo-50/50 border border-indigo-100 rounded-2xl flex items-start gap-3">
-                        <i class="fa-solid fa-circle-info text-indigo-500 mt-0.5 text-xs"></i>
-                        <div class="text-[11px] text-indigo-900 leading-relaxed">
-                            <span class="font-black">Urutan Struktur Kolom Excel:</span> 
-                            <code class="bg-indigo-100/80 px-1.5 py-0.5 rounded font-mono font-bold mx-1">KODE</code> → 
-                            <code class="bg-indigo-100/80 px-1.5 py-0.5 rounded font-mono font-bold mx-1">DESCRIPTION (NAMA)</code> → 
-                            <code class="bg-indigo-100/80 px-1.5 py-0.5 rounded font-mono font-bold mx-1">CATEGORY</code> →
-                            <code class="bg-indigo-100/80 px-1.5 py-0.5 rounded font-mono font-bold mx-1">SATUAN</code> → 
-                            <code class="bg-indigo-100/80 px-1.5 py-0.5 rounded font-mono font-bold mx-1">LOKASI</code>
-                            <p class="mt-1 text-slate-500 font-medium">Pastikan baris header data tidak ikut ter-copy.</p>
-                        </div>
-                    </div>
-
-                    <!-- Input Area Text Box -->
-                    <div v-if="importStep === 1" class="space-y-2">
-                        <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Paste Data Excel Di Sini</label>
-                        <textarea v-model="rawExcelInput" placeholder="Contoh format paste:&#10;BRG001&#9;Baut M6 Baja&#9;FASTENER&#9;PCS&#10;BRG002&#9;Mur M6 Kuningan&#9;FASTENER&#9;PCS"
-                            class="w-full h-64 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all shadow-inner resize-none"></textarea>
-                    </div>
-
-                    <!-- Preview & Real-time Collision Checker (Step 2) -->
-                    <div v-if="importStep === 2" class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Preview Hasil Validasi Data ({{ parsedItems.length }} Baris)</label>
-                            <div class="flex gap-4 text-xs font-bold">
-                                <span class="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-check"></i> {{ validCount }} Valid</span>
-                                <span class="text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-triangle-exclamation"></i> {{ duplicateCount }} Duplikat</span>
+                <div class="flex gap-2 px-6 pt-4 border-b">
+                    <button @click="importActiveTab = 'import'"
+                        :class="importActiveTab === 'import' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'"
+                        class="px-5 py-3 rounded-t-xl text-xs font-black"><i class="fa-solid fa-file-import mr-2"></i>IMPORT
+                        BARANG</button>
+                    <button @click="importActiveTab = 'refresh'"
+                        :class="importActiveTab === 'refresh' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-500'"
+                        class="px-5 py-3 rounded-t-xl text-xs font-black"><i class="fa-solid fa-arrows-rotate mr-2"></i>REFRESH
+                        STOK</button>
+                </div>
+                <div class="flex-1 p-6 overflow-y-auto">
+                    <div v-if="importActiveTab === 'import'" class="space-y-4">
+                        <div class="p-4 bg-indigo-50 rounded-xl text-xs text-indigo-700">Format Excel: KODE | DESCRIPTION |
+                            CATEGORY | SATUAN | LOKASI</div>
+                        <textarea v-if="importStep === 1" v-model="rawExcelInput"
+                            placeholder="BRG001&#9;Baut M6&#9;FASTENER&#9;PCS&#9;GUDANG"
+                            class="w-full h-64 p-4 border rounded-xl text-xs font-mono"></textarea>
+                        <div v-if="importStep === 2">
+                            <div class="flex justify-between mb-3 text-xs font-bold">
+                                <span>{{ parsedItems.length }} BARIS</span>
+                                <span class="text-emerald-600">{{ validCount }} VALID</span>
+                                <span class="text-rose-600">{{ duplicateCount }} DUPLIKAT</span>
+                            </div>
+                            <div class="max-h-72 overflow-auto border rounded-xl">
+                                <table class="w-full text-xs">
+                                    <thead class="bg-slate-100 sticky top-0">
+                                        <tr>
+                                            <th class="p-3">KODE</th>
+                                            <th class="p-3">NAMA</th>
+                                            <th class="p-3">STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="item in parsedItems" :key="item.kode">
+                                            <td class="p-3">{{ item.kode }}</td>
+                                            <td class="p-3">{{ item.nama }}</td>
+                                            <td class="p-3"><span
+                                                    :class="item.isDuplicate ? 'text-rose-600' : 'text-emerald-600'">{{
+                                                    item.isDuplicate ? 'DUPLIKAT' : 'VALID' }}</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
-
-                        <div class="border border-slate-100 rounded-2xl overflow-hidden max-h-72 overflow-y-auto custom-scrollbar shadow-inner">
-                            <table class="w-full text-xs text-left border-collapse">
-                                <thead class="bg-slate-50 sticky top-0 border-b border-slate-100">
-                                    <tr>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider w-12 text-center">No</th>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider w-36">Kode</th>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider">Nama Barang (Description)</th>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider w-24">Kategori</th>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider w-20">Satuan</th>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider w-28">Lokasi</th>
-                                        <th class="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-wider w-36 text-center">Status Check</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr v-for="(item, idx) in parsedItems" :key="idx" :class="item.isDuplicate ? 'bg-rose-50/50' : 'hover:bg-slate-50/80'">
-                                        <td class="px-4 py-2.5 text-center text-slate-400 font-bold">{{ idx + 1 }}</td>
-                                        <td class="px-4 py-2.5"><span :class="item.isDuplicate ? 'text-rose-600 bg-rose-100/60' : 'text-indigo-600 bg-indigo-50'" class="font-mono font-black px-2 py-0.5 rounded-lg">{{ item.kode }}</span></td>
-                                        <td class="px-4 py-2.5 font-bold text-slate-700 whitespace-normal break-words">{{ item.nama }}</td>
-                                        <td class="px-4 py-2.5 text-slate-500 font-medium">{{ item.category }}</td>
-                                        <td class="px-4 py-2.5"><span class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-500">{{ item.satuan }}</span></td>
-                                        <td class="px-4 py-2.5"> <span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg font-bold">{{ item.lokasi }}</span></td>
-                                        <td class="px-4 py-2.5 text-center">
-                                            <span v-if="item.isDuplicate" class="text-[10px] font-black text-rose-600 bg-rose-50 border border-rose-100 px-2 py-1 rounded-xl flex items-center justify-center gap-1">
-                                                <i class="fa-solid fa-circle-exclamation animate-pulse"></i> Kode Sudah Ada
-                                            </span>
-                                            <span v-else class="text-[10px] font-black text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-xl flex items-center justify-center gap-1">
-                                                <i class="fa-solid fa-circle-check"></i> Siap Disimpan
-                                            </span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    </div>
+                    <div v-if="importActiveTab === 'refresh'" class="space-y-4">
+                        <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                            <h4 class="text-xs font-black text-amber-700">PERHATIAN: REFRESH SELURUH STOK</h4>
+                            <ul class="mt-2 text-xs text-amber-800 space-y-1">
+                                <li>1. Paste ITEM CODE dan QTY dari Excel.</li>
+                                <li>2. Stok barang yang tidak tercantum akan menjadi 0.</li>
+                                <li>3. Barang NONAKTIF akan diberikan peringatan dan tidak diperbarui.</li>
+                                <li>4. Kode tidak terdaftar akan diberikan peringatan.</li>
+                                <li>5. Nama, lokasi, category, satuan, status, dan foto tidak berubah.</li>
+                            </ul>
+                        </div>
+                        <div v-if="bulkStockStep === 1">
+                            <label class="text-xs font-black text-slate-600">PASTE ITEM CODE DAN QTY</label>
+                            <p class="text-xs text-slate-400 mt-1 mb-3">Format dua kolom Excel tanpa header.</p>
+                            <div class="p-3 bg-slate-50 rounded-xl text-xs font-mono mb-3">BRG001 &nbsp;&nbsp; 10<br>BRG002
+                                &nbsp;&nbsp; 25<br>BRG003 &nbsp;&nbsp; 50</div>
+                            <textarea v-model="rawBulkStockInput" placeholder="BRG001&#9;10&#10;BRG002&#9;25&#10;BRG003&#9;50"
+                                class="w-full h-64 p-4 border rounded-xl text-xs font-mono focus:border-amber-500 outline-none"></textarea>
+                        </div>
+                        <div v-if="bulkStockStep === 2" class="space-y-4">
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="bg-emerald-50 p-4 rounded-xl">
+                                    <div class="text-2xl font-black text-emerald-600">{{ bulkStockPreview.filter(x =>
+                                        !x.isMissing && !x.isInactive).length }}</div>
+                                    <div class="text-xs text-emerald-700">VALID</div>
+                                </div>
+                                <div class="bg-rose-50 p-4 rounded-xl">
+                                    <div class="text-2xl font-black text-rose-600">{{ bulkStockWarnings.missing.length }}</div>
+                                    <div class="text-xs text-rose-700">TIDAK TERDAFTAR</div>
+                                </div>
+                                <div class="bg-amber-50 p-4 rounded-xl">
+                                    <div class="text-2xl font-black text-amber-600">{{ bulkStockWarnings.inactive.length }}
+                                    </div>
+                                    <div class="text-xs text-amber-700">NONAKTIF</div>
+                                </div>
+                            </div>
+                            <div class="border rounded-xl overflow-auto max-h-72">
+                                <table class="w-full text-xs text-left">
+                                    <thead class="bg-slate-100 sticky top-0">
+                                        <tr>
+                                            <th class="p-3">KODE</th>
+                                            <th class="p-3">NAMA</th>
+                                            <th class="p-3 text-right">STOK LAMA</th>
+                                            <th class="p-3 text-right">QTY BARU</th>
+                                            <th class="p-3">STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="item in bulkStockPreview" :key="item.kode"
+                                            :class="item.isMissing ? 'bg-rose-50' : item.isInactive ? 'bg-amber-50' : ''">
+                                            <td class="p-3 font-bold">{{ item.kode }}</td>
+                                            <td class="p-3">{{ item.nama }}</td>
+                                            <td class="p-3 text-right">{{ item.stokLama }}</td>
+                                            <td class="p-3 text-right font-black">{{ item.qty }}</td>
+                                            <td class="p-3">
+                                                <span v-if="item.isMissing" class="text-rose-600 font-bold">TIDAK ADA</span>
+                                                <span v-else-if="item.isInactive"
+                                                    class="text-amber-600 font-bold">NONAKTIF</span>
+                                                <span v-else class="text-emerald-600 font-bold">VALID</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div v-if="bulkStockWarnings.missing.length" class="p-4 bg-rose-50 rounded-xl">
+                                <h4 class="text-xs font-black text-rose-700">KODE TIDAK TERDAFTAR</h4>
+                                <p class="text-xs text-rose-600 mt-2">{{ bulkStockWarnings.missing.join(', ') }}</p>
+                            </div>
+                            <div v-if="bulkStockWarnings.inactive.length" class="p-4 bg-amber-50 rounded-xl">
+                                <h4 class="text-xs font-black text-amber-700">KODE NONAKTIF</h4>
+                                <p class="text-xs text-amber-700 mt-2">{{ bulkStockWarnings.inactive.join(', ') }}</p>
+                            </div>
+                            <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+                                <strong>PERHATIAN!</strong> Semua stok inventory yang tidak tercantum akan menjadi 0. Pastikan
+                                data sudah benar sebelum melanjutkan.</div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Footer -->
-                <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-                    <button v-if="importStep === 2" @click="importStep = 1" :disabled="isImporting"
-                        class="px-5 py-2 border border-slate-200 text-slate-500 rounded-xl text-xs font-black hover:bg-slate-100 active:scale-95 disabled:opacity-50 transition-all">
-                        Kembali Edit
-                    </button>
+                <div class="p-4 border-t bg-slate-50 flex justify-between items-center">
+                    <button
+                        v-if="(importActiveTab === 'import' && importStep === 2) || (importActiveTab === 'refresh' && bulkStockStep === 2)"
+                        @click="importActiveTab === 'import' ? importStep = 1 : bulkStockStep = 1"
+                        :disabled="isImporting || isBulkStockProcessing"
+                        class="px-5 py-2 border rounded-xl text-xs font-bold">KEMBALI</button>
                     <div v-else></div>
-
-                    <div class="flex items-center gap-2">
-                        <button @click="showImportModal = false" :disabled="isImporting"
-                            class="px-5 py-2 text-slate-400 hover:text-slate-600 rounded-xl text-xs font-black transition-all">
-                            Batal
-                        </button>
-                        
-                        <button v-if="importStep === 1" @click="processExcelRawInput" :disabled="!rawExcelInput.trim()"
-                            class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all active:scale-95 disabled:opacity-50">
-                            Proses & Validasi Data
-                        </button>
-
-                        <button v-if="importStep === 2" @click="executeBatchInsert" :disabled="isImporting || validCount === 0"
-                            class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition-all active:scale-95 disabled:opacity-45 flex items-center gap-2">
-                            <i v-if="isImporting" class="fa-solid fa-circle-notch animate-spin"></i>
-                            <span>Simpan {{ validCount }} Item Baru</span>
-                        </button>
+                    <div class="flex gap-2">
+                        <button @click="showImportModal = false" :disabled="isImporting || isBulkStockProcessing"
+                            class="px-5 py-2 text-slate-500 text-xs font-bold">BATAL</button>
+                        <template v-if="importActiveTab === 'import'">
+                            <button v-if="importStep === 1" @click="processExcelRawInput" :disabled="!rawExcelInput.trim()"
+                                class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">PROSES &
+                                VALIDASI</button>
+                            <button v-if="importStep === 2" @click="executeBatchInsert"
+                                :disabled="isImporting || validCount === 0"
+                                class="px-5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">SIMPAN {{ validCount }}
+                                ITEM</button>
+                        </template>
+                        <template v-if="importActiveTab === 'refresh'">
+                            <button v-if="bulkStockStep === 1" @click="validateBulkStock"
+                                :disabled="!rawBulkStockInput.trim() || isBulkStockProcessing"
+                                class="px-5 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold">VALIDASI STOK</button>
+                            <button v-if="bulkStockStep === 2" @click="executeBulkStockRefresh"
+                                :disabled="isBulkStockProcessing || bulkStockPreview.length === 0"
+                                class="px-5 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold">REFRESH SELURUH
+                                STOK</button>
+                        </template>
                     </div>
                 </div>
-
             </div>
         </div>
 
