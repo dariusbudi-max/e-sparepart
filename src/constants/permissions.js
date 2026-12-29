@@ -19,6 +19,7 @@ export const PERMISSION = Object.freeze({
     MASTER_IMPORT: "master_import",
     PRINT_BARCODE: "print_barcode",
     CATALOG_FOLDER_MANAGE: "catalog_folder_manage",
+    LOCATION_UPDATE: "location_update",
     SCRAP_EDIT: "scrap_edit",
     SCRAP_DELETE: "scrap_delete",
     VIEW_STOCK: "view_stock",
