@@ -298,3 +298,9 @@ export const insertBatchInventory = async (itemsArray = []) => {
     if (error) throw error;
     return data;
 };
+
+export const refreshBulkStock = async (itemsArray = [], username = "") => {
+    const { data, error } = await supabaseClient.rpc("refresh_bulk_stock", { p_items: itemsArray, p_username: username });
+    if (error) throw error;
+    return data;
+};
