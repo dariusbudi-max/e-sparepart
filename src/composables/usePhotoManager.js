@@ -6,13 +6,10 @@ export function usePhotoManager({
 }) {
     const { computed, nextTick } = Vue;
 
-    const canUploadPhoto = computed(() => {
-        return isEditMode.value && !!formItem.value.kode;
-    });
+    const canUploadPhoto = computed(() => isEditMode.value && !!formItem.value.kode);
 
     const launchGallery = () => {
         if (!fileInput.value) return;
-
         fileInput.value.value = "";
         fileInput.value.click();
     };
@@ -21,22 +18,14 @@ export function usePhotoManager({
         photoPreview.value = null;
         previewSource.value = null;
         photoUrlInput.value = "";
-
-        if (fileInput.value) {
-            fileInput.value.value = "";
-        }
+        if (fileInput.value) fileInput.value.value = "";
     };
 
     const updatePhotoCache = (list, kode, latest) => {
         if (!Array.isArray(list)) return;
-
         const index = list.findIndex(item => item.kode === kode);
         if (index === -1) return;
-
-        list[index] = {
-            ...list[index],
-            inventory_photos: [...latest]
-        };
+        list[index] = { ...list[index], inventory_photos: [...latest] };
     };
 
     const buildPreviewFromImage = async (img, source) => {
@@ -47,13 +36,9 @@ export function usePhotoManager({
     const processImageSource = async (blobOrFile, source) => {
         const rawBase64 = await readFilePreview(blobOrFile);
         const img = new Image();
-
         await new Promise((resolve, reject) => {
             img.onload = async () => {
-                try {
-                    await buildPreviewFromImage(img, source);
-                    resolve();
-                } catch (err) { reject(err); }
+                try { await buildPreviewFromImage(img, source); resolve(); } catch (err) { reject(err); }
             };
             img.onerror = () => reject(new Error("Gagal membaca file gambar."));
             img.src = rawBase64;
@@ -63,37 +48,20 @@ export function usePhotoManager({
     const handleGallerySelected = async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
-
         await processImageFile(file);
     };
 
     const handleUrlSelected = async () => {
         let url = photoUrlInput.value.trim();
-
-        if (!url) {
-            showToast("Masukkan URL gambar yang valid.", "error");
-            return;
-        }
-
+        if (!url) { showToast("Masukkan URL gambar yang valid.", "error"); return; }
         try {
             showToast("Mengambil gambar...", "info");
-
-            if (url.includes("drive.google.com")) {
-                url = fixDriveUrl(url);
-            } else {
-                url = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-            }
-
+            if (url.includes("drive.google.com")) url = fixDriveUrl(url);
+            else url = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
             const response = await fetch(url);
-            if (!response.ok) {
-                throw new Error("Gagal mengambil gambar dari URL tersebut.");
-            }
-
+            if (!response.ok) throw new Error("Gagal mengambil gambar dari URL tersebut.");
             const blob = await response.blob();
-            if (!blob.type.startsWith("image/")) {
-                throw new Error("URL bukan file gambar.");
-            }
-
+            if (!blob.type.startsWith("image/")) throw new Error("URL bukan file gambar.");
             await processImageSource(blob, "url");
             photoUrlInput.value = "";
             showToast("Gambar berhasil dimuat dan diberi watermark.", "success");
@@ -104,11 +72,7 @@ export function usePhotoManager({
     };
 
     const handleTakePhoto = async () => {
-        if (!videoFeed.value || videoFeed.value.readyState < 4) {
-            showToast("Kamera belum siap", "error");
-            return;
-        }
-
+        if (!videoFeed.value || videoFeed.value.readyState < 4) { showToast("Kamera belum siap", "error"); return; }
         try {
             photoPreview.value = await createWatermarkedImage(videoFeed.value, formItem.value.kode);
             previewSource.value = "camera";
@@ -137,17 +101,10 @@ export function usePhotoManager({
         try {
             const photos = await fetchPhotos(item.kode);
             formItem.value = {
-                kode: item.kode,
-                nama: item.nama,
-                satuan: item.satuan || "",
-                lokasi: item.lokasi || "",
-                category: item.category || "",
-                min_stok: item.min_stok || 0,
-                status: item.status || "AKTIF",
-                photos,
-                selectedPhoto: photos.find(p => p.is_cover) || photos[0] || null
+                kode: item.kode, nama: item.nama, satuan: item.satuan || "", lokasi: item.lokasi || "",
+                category: item.category || "", min_stok: item.min_stok || 0, status: item.status || "AKTIF",
+                photos, selectedPhoto: photos.find(p => p.is_cover) || photos[0] || null
             };
-
             clearPreview();
             stopCamera();
             showPhotoModal.value = true;
@@ -159,46 +116,30 @@ export function usePhotoManager({
 
     const handleDrop = async (e) => {
         e.preventDefault();
-
         dragCounter.value = 0;
         isDragOver.value = false;
-
         const file = e.dataTransfer.files?.[0];
         if (!file) return;
-
         await processImageFile(file);
     };
 
-    const handleDragOver = (e) => {
-        e.preventDefault();
-    };
+    const handleDragOver = (e) => { e.preventDefault(); };
 
     const handleDragEnter = (e) => {
         e.preventDefault();
-
         dragCounter.value++;
-
         isDragOver.value = true;
     };
 
     const handleDragLeave = (e) => {
         e.preventDefault();
-
         dragCounter.value--;
-
-        if (dragCounter.value <= 0) {
-            dragCounter.value = 0;
-            isDragOver.value = false;
-        }
+        if (dragCounter.value <= 0) { dragCounter.value = 0; isDragOver.value = false; }
     };
 
     const processImageFile = async (file) => {
         try {
-            if (!file.type.startsWith("image/")) {
-                showToast("File harus berupa gambar.", "error");
-                return;
-            }
-
+            if (!file.type.startsWith("image/")) { showToast("File harus berupa gambar.", "error"); return; }
             await processImageSource(file, "gallery");
             showToast("Gambar berhasil diproses.", "success");
         } catch (err) {
@@ -209,41 +150,31 @@ export function usePhotoManager({
 
     const confirmAndUploadPhoto = async () => {
         if (isUploading.value) return;
-        if (!photoPreview.value) {
-            showToast("Belum ada foto yang akan diupload.", "error");
-            return;
-        }
-
+        if (!photoPreview.value) { showToast("Belum ada foto yang akan diupload.", "error"); return; }
         isUploading.value = true;
         try {
             const base64Clean = photoPreview.value.includes(",") ? photoPreview.value.split(",")[1] : photoPreview.value;
             await saveUploadedPhoto({ base64: base64Clean });
             await refreshPhotos(formItem.value.kode);
-
             clearPreview();
             stopCamera();
             showToast("Foto berhasil diupload.", "success");
         } catch (err) {
             console.error(err);
             showToast(err?.message || "Proses upload gagal.", "error");
-        } finally {
-            isUploading.value = false;
-        }
+        } finally { isUploading.value = false; }
     };
 
     const refreshPhotos = async (kode) => {
         try {
             const latest = await refreshPhotoList(kode);
-
             updatePhotoCache(inventory.inventory?.value, kode, latest);
             updatePhotoCache(inventory.serverResults?.value, kode, latest);
             updatePhotoCache(catalog.catalogItems?.value, kode, latest);
-
             if (formItem.value.kode === kode) {
                 formItem.value.photos = [...latest];
                 formItem.value.selectedPhoto = latest.find((p) => p.is_cover) || latest[0] || null;
             }
-
             return latest;
         } catch (err) {
             console.error("Refresh Photo Error:", err);
@@ -260,33 +191,20 @@ export function usePhotoManager({
         isDragOver.value = false;
     };
 
-    const closePhotoModal = () => {
-        resetPhotoState();
-        showPhotoModal.value = false;
-    };
+    const closePhotoModal = () => { resetPhotoState(); showPhotoModal.value = false; };
 
-    const closeModal = () => {
-        resetPhotoState();
-        showItemModal.value = false;
-    };
+    const closeModal = () => { resetPhotoState(); showItemModal.value = false; };
 
     const cancelPreview = async () => {
         const source = previewSource.value;
-
         clearPreview();
-
-        if (source === "camera") {
-            await nextTick();
-            await startLiveCamera();
-        }
+        if (source === "camera") { await nextTick(); await startLiveCamera(); }
     };
 
     const startLiveCamera = async () => {
         if (isCameraActive.value) return;
-
         isCameraActive.value = true;
         await nextTick();
-
         try {
             await startCamera();
             previewSource.value = "camera";
@@ -298,22 +216,11 @@ export function usePhotoManager({
     };
 
     const stopCamera = () => {
-        try {
-            stopCameraCore();
-        } catch (err) {
-            console.error("Stop camera error:", err);
-        } finally {
-            isCameraActive.value = false;
-
-            if (videoFeed.value) {
-                videoFeed.value.srcObject = null;
-            }
-        }
+        try { stopCameraCore(); } catch (err) { console.error("Stop camera error:", err); }
+        finally { isCameraActive.value = false; if (videoFeed.value) videoFeed.value.srcObject = null; }
     };
 
-    const selectPhoto = (photo) => {
-        formItem.value.selectedPhoto = photo;
-    };
+    const selectPhoto = (photo) => { formItem.value.selectedPhoto = photo; };
 
     const makeCover = async (photo) => {
         try {
@@ -330,51 +237,27 @@ export function usePhotoManager({
         try {
             let list = photos;
             if (kode) list = await fetchPhotos(kode);
-
-            if (!Array.isArray(list) || !list.length) {
-                showToast("Belum ada foto.", "info");
-                return;
-            }
-
-            previewGallery.value = {
-                show: true,
-                photos: [...list],
-                current: Math.max(list.findIndex(p => p.is_cover), 0)
-            };
+            if (!Array.isArray(list) || !list.length) { showToast("Belum ada foto.", "info"); return; }
+            previewGallery.value = { show: true, photos: [...list], current: Math.max(list.findIndex(p => p.is_cover), 0) };
         } catch (err) {
             console.error(err);
             showToast("Gagal membuka galeri.", "error");
         }
     };
 
-    const closePreviewGallery = () => {
-        previewGallery.value = {
-            show: false,
-            photos: [],
-            current: 0
-        };
-    };
+    const closePreviewGallery = () => { previewGallery.value = { show: false, photos: [], current: 0 }; };
 
     const nextPreview = () => {
         if (!previewGallery.value.photos.length) return;
-
-        previewGallery.value.current =
-            (previewGallery.value.current + 1) %
-            previewGallery.value.photos.length;
+        previewGallery.value.current = (previewGallery.value.current + 1) % previewGallery.value.photos.length;
     };
 
     const prevPreview = () => {
         if (!previewGallery.value.photos.length) return;
-
-        previewGallery.value.current =
-            (previewGallery.value.current - 1 +
-                previewGallery.value.photos.length) %
-            previewGallery.value.photos.length;
+        previewGallery.value.current = (previewGallery.value.current - 1 + previewGallery.value.photos.length) % previewGallery.value.photos.length;
     };
 
-    const currentPreviewPhoto = computed(() => {
-        return previewGallery.value.photos[previewGallery.value.current] || null;
-    });
+    const currentPreviewPhoto = computed(() => previewGallery.value.photos[previewGallery.value.current] || null);
 
     return {
         canUploadPhoto, launchGallery, handleGallerySelected, handleUrlSelected, handleTakePhoto, removePhoto,
